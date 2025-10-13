@@ -519,7 +519,7 @@ async def code_assist(request: Request, code_request: CodeAssistRequest):
 
 @api_router.get("/")
 async def root():
-    return {"message": "AI Platform API is running", "version": "1.0.0"}
+    return {"message": "Tribe AI API is running", "version": "1.0.0"}
 
 @api_router.get("/health")
 async def health_check():
