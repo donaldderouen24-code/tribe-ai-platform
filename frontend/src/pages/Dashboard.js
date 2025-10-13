@@ -1,0 +1,372 @@
+import { useState } from 'react';
+import axios from 'axios';
+import { toast } from 'sonner';
+import { MessageSquare, Image, Code, Mic, LogOut, Sparkles, Send, Loader2 } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { Textarea } from '../components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+axios.defaults.withCredentials = true;
+
+const Dashboard = ({ user, onLogout }) => {
+  const [activeTab, setActiveTab] = useState('chat');
+  
+  // Chat state
+  const [chatModel, setChatModel] = useState('gpt-5');
+  const [chatMessage, setChatMessage] = useState('');
+  const [chatHistory, setChatHistory] = useState([]);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatSessionId, setChatSessionId] = useState(null);
+  
+  // Image state
+  const [imagePrompt, setImagePrompt] = useState('');
+  const [generatedImages, setGeneratedImages] = useState([]);
+  const [imageLoading, setImageLoading] = useState(false);
+  
+  // Code state
+  const [codePrompt, setCodePrompt] = useState('');
+  const [codeLanguage, setCodeLanguage] = useState('python');
+  const [codeResponse, setCodeResponse] = useState('');
+  const [codeLoading, setCodeLoading] = useState(false);
+
+  // Handle Chat
+  const handleSendMessage = async () => {
+    if (!chatMessage.trim()) return;
+    
+    const userMessage = chatMessage;
+    setChatMessage('');
+    setChatHistory(prev => [...prev, { role: 'user', content: userMessage }]);
+    setChatLoading(true);
+
+    try {
+      const response = await axios.post(`${API}/chat`, {
+        message: userMessage,
+        model: chatModel,
+        session_id: chatSessionId
+      });
+      
+      if (!chatSessionId) {
+        setChatSessionId(response.data.session_id);
+      }
+      
+      setChatHistory(prev => [...prev, { role: 'assistant', content: response.data.response }]);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to send message');
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  // Handle Image Generation
+  const handleGenerateImage = async () => {
+    if (!imagePrompt.trim()) return;
+    
+    setImageLoading(true);
+    try {
+      const response = await axios.post(`${API}/image/generate`, {
+        prompt: imagePrompt,
+        number_of_images: 1
+      });
+      
+      setGeneratedImages(prev => [{
+        prompt: imagePrompt,
+        image: response.data.images[0],
+        timestamp: new Date().toLocaleTimeString()
+      }, ...prev]);
+      
+      toast.success('Image generated successfully!');
+      setImagePrompt('');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to generate image');
+    } finally {
+      setImageLoading(false);
+    }
+  };
+
+  // Handle Code Assistance
+  const handleCodeAssist = async () => {
+    if (!codePrompt.trim()) return;
+    
+    setCodeLoading(true);
+    try {
+      const response = await axios.post(`${API}/code/assist`, {
+        prompt: codePrompt,
+        language: codeLanguage
+      });
+      
+      setCodeResponse(response.data.response);
+      toast.success('Code generated successfully!');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to get code assistance');
+    } finally {
+      setCodeLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+      {/* Header */}
+      <header className="border-b border-slate-800/50 backdrop-blur-sm sticky top-0 z-40 bg-slate-950/80">
+        <nav className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-cyan-400 to-teal-500 rounded-lg flex items-center justify-center">
+              <Sparkles className="w-6 h-6 text-slate-950" />
+            </div>
+            <span className="text-2xl font-bold" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+              <span className="bg-gradient-to-r from-cyan-400 via-teal-400 to-cyan-500 bg-clip-text text-transparent">AI</span>
+              <span className="text-slate-200">Platform</span>
+            </span>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 bg-slate-800/50 rounded-lg px-4 py-2 border border-slate-700/50">
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={user.picture} />
+                <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-teal-500 text-slate-950 text-sm font-semibold">
+                  {user.name?.charAt(0) || user.email.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-sm text-slate-300">{user.name || user.email}</span>
+            </div>
+            <Button 
+              onClick={onLogout}
+              variant="outline"
+              className="border-red-500/30 hover:border-red-500 text-red-400 hover:text-red-300 hover:bg-red-950/20"
+              data-testid="logout-btn"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
+        </nav>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-6 py-8" data-testid="dashboard-container">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 mb-8">
+            <TabsTrigger value="chat" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-chat">
+              <MessageSquare className="w-4 h-4 mr-2" />
+              AI Chat
+            </TabsTrigger>
+            <TabsTrigger value="image" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-image">
+              <Image className="w-4 h-4 mr-2" />
+              Image Generator
+            </TabsTrigger>
+            <TabsTrigger value="code" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-code">
+              <Code className="w-4 h-4 mr-2" />
+              Code Assistant
+            </TabsTrigger>
+            <TabsTrigger value="voice" disabled className="opacity-50 cursor-not-allowed" data-testid="tab-voice">
+              <Mic className="w-4 h-4 mr-2" />
+              Voice (Soon)
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Chat Tab */}
+          <TabsContent value="chat" className="space-y-6" data-testid="chat-panel">
+            <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>AI Chat Assistant</h2>
+                <Select value={chatModel} onValueChange={setChatModel}>
+                  <SelectTrigger className="w-64 bg-slate-800 border-slate-600 text-slate-100">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-600">
+                    <SelectItem value="gpt-5">GPT-5 (OpenAI)</SelectItem>
+                    <SelectItem value="gpt-5-mini">GPT-5 Mini (OpenAI)</SelectItem>
+                    <SelectItem value="claude-4-sonnet-20250514">Claude 4 Sonnet (Anthropic)</SelectItem>
+                    <SelectItem value="gemini-2.5-pro">Gemini 2.5 Pro (Google)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {/* Chat Messages */}
+              <div className="h-96 overflow-y-auto mb-6 space-y-4 p-4 bg-slate-950/50 rounded-lg border border-slate-800" data-testid="chat-messages">
+                {chatHistory.length === 0 ? (
+                  <div className="h-full flex items-center justify-center text-slate-400">
+                    <p>Start a conversation with AI...</p>
+                  </div>
+                ) : (
+                  chatHistory.map((msg, idx) => (
+                    <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[80%] rounded-lg p-4 ${
+                        msg.role === 'user' 
+                          ? 'bg-gradient-to-r from-cyan-600 to-teal-600 text-slate-950' 
+                          : 'bg-slate-800 text-slate-100 border border-slate-700'
+                      }`}>
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      </div>
+                    </div>
+                  ))
+                )}
+                {chatLoading && (
+                  <div className="flex justify-start">
+                    <div className="bg-slate-800 text-slate-100 border border-slate-700 rounded-lg p-4">
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    </div>
+                  </div>
+                )}
+              </div>
+              
+              {/* Chat Input */}
+              <div className="flex gap-3">
+                <Textarea 
+                  placeholder="Type your message..."
+                  value={chatMessage}
+                  onChange={(e) => setChatMessage(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage();
+                    }
+                  }}
+                  className="bg-slate-800 border-slate-600 text-slate-100 placeholder:text-slate-400 resize-none"
+                  rows={3}
+                  data-testid="chat-input"
+                />
+                <Button 
+                  onClick={handleSendMessage}
+                  disabled={chatLoading || !chatMessage.trim()}
+                  className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-slate-950 border-0 h-auto px-6"
+                  data-testid="send-message-btn"
+                >
+                  <Send className="w-5 h-5" />
+                </Button>
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* Image Tab */}
+          <TabsContent value="image" className="space-y-6" data-testid="image-panel">
+            <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+              <h2 className="text-2xl font-bold text-slate-100 mb-6" style={{ fontFamily: 'Orbitron, sans-serif' }}>AI Image Generator</h2>
+              
+              <div className="space-y-4 mb-6">
+                <Textarea 
+                  placeholder="Describe the image you want to create..."
+                  value={imagePrompt}
+                  onChange={(e) => setImagePrompt(e.target.value)}
+                  className="bg-slate-800 border-slate-600 text-slate-100 placeholder:text-slate-400"
+                  rows={4}
+                  data-testid="image-prompt-input"
+                />
+                <Button 
+                  onClick={handleGenerateImage}
+                  disabled={imageLoading || !imagePrompt.trim()}
+                  className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-slate-950 border-0 w-full py-6"
+                  data-testid="generate-image-btn"
+                >
+                  {imageLoading ? (
+                    <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Generating...</>
+                  ) : (
+                    <><Image className="w-5 h-5 mr-2" /> Generate Image</>
+                  )}
+                </Button>
+              </div>
+              
+              {/* Generated Images */}
+              <div className="space-y-6" data-testid="generated-images">
+                {generatedImages.map((item, idx) => (
+                  <div key={idx} className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                    <div className="flex items-center justify-between mb-3">
+                      <p className="text-sm text-slate-400">{item.prompt}</p>
+                      <span className="text-xs text-slate-500">{item.timestamp}</span>
+                    </div>
+                    <img 
+                      src={`data:image/png;base64,${item.image}`}
+                      alt={item.prompt}
+                      className="w-full rounded-lg"
+                    />
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* Code Tab */}
+          <TabsContent value="code" className="space-y-6" data-testid="code-panel">
+            <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>AI Code Assistant</h2>
+                <Select value={codeLanguage} onValueChange={setCodeLanguage}>
+                  <SelectTrigger className="w-48 bg-slate-800 border-slate-600 text-slate-100">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-600">
+                    <SelectItem value="python">Python</SelectItem>
+                    <SelectItem value="javascript">JavaScript</SelectItem>
+                    <SelectItem value="typescript">TypeScript</SelectItem>
+                    <SelectItem value="java">Java</SelectItem>
+                    <SelectItem value="cpp">C++</SelectItem>
+                    <SelectItem value="go">Go</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Input */}
+                <div className="space-y-4">
+                  <label className="text-sm text-slate-400">Describe what you need</label>
+                  <Textarea 
+                    placeholder="E.g., Create a function to sort an array..."
+                    value={codePrompt}
+                    onChange={(e) => setCodePrompt(e.target.value)}
+                    className="bg-slate-800 border-slate-600 text-slate-100 placeholder:text-slate-400 h-64"
+                    data-testid="code-prompt-input"
+                  />
+                  <Button 
+                    onClick={handleCodeAssist}
+                    disabled={codeLoading || !codePrompt.trim()}
+                    className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-slate-950 border-0 w-full py-6"
+                    data-testid="generate-code-btn"
+                  >
+                    {codeLoading ? (
+                      <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Generating...</>
+                    ) : (
+                      <><Code className="w-5 h-5 mr-2" /> Generate Code</>
+                    )}
+                  </Button>
+                </div>
+                
+                {/* Output */}
+                <div className="space-y-4">
+                  <label className="text-sm text-slate-400">Generated Code</label>
+                  <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800 h-64 overflow-auto" data-testid="code-output">
+                    {codeResponse ? (
+                      <pre className="text-sm text-cyan-400 whitespace-pre-wrap font-mono">
+                        <code>{codeResponse}</code>
+                      </pre>
+                    ) : (
+                      <div className="h-full flex items-center justify-center text-slate-400">
+                        <p>Code will appear here...</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* Voice Tab (Placeholder) */}
+          <TabsContent value="voice" data-testid="voice-panel">
+            <Card className="bg-slate-900/50 border-slate-700/50 p-12 text-center">
+              <Mic className="w-20 h-20 mx-auto mb-6 text-slate-600" />
+              <h2 className="text-3xl font-bold text-slate-300 mb-4" style={{ fontFamily: 'Orbitron, sans-serif' }}>Voice Assistant</h2>
+              <p className="text-slate-400 mb-6">This feature is coming soon! You'll be able to talk to AI naturally with voice transcription and synthesis.</p>
+              <p className="text-sm text-slate-500">To enable this feature, you'll need to provide your own OpenAI API key in Settings.</p>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+};
+
+export default Dashboard;
