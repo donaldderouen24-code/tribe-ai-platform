@@ -1,15 +1,21 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Cookie
+from fastapi.responses import JSONResponse, StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
+import base64
+import httpx
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,52 +25,505 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# Emergent LLM Key
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
+
+# JWT Secret
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = 'HS256'
+JWT_EXPIRATION_DAYS = 7
+
+# Emergent OAuth Config
+EMERGENT_SESSION_URL = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
+
 # Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(title="AI Platform API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+# ============= Models =============
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    email: EmailStr
+    name: Optional[str] = None
+    picture: Optional[str] = None
+    password_hash: Optional[str] = None
+    auth_provider: str = "jwt"  # jwt or google
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    name: Optional[str] = None
 
-# Add your routes to the router instead of directly to app
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class SessionData(BaseModel):
+    session_id: str
+
+class ChatMessage(BaseModel):
+    message: str
+    model: str = "gpt-5"  # gpt-5, claude-4-sonnet-20250514, gemini-2.5-pro
+    session_id: Optional[str] = None
+
+class ImageGenerateRequest(BaseModel):
+    prompt: str
+    number_of_images: int = 1
+
+class CodeAssistRequest(BaseModel):
+    prompt: str
+    code_context: Optional[str] = None
+    language: Optional[str] = "python"
+
+class Conversation(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    session_id: str
+    messages: List[Dict[str, str]] = []
+    model: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# ============= Helper Functions =============
+
+def hash_password(password: str) -> str:
+    """Hash a password using bcrypt"""
+    salt = bcrypt.gensalt()
+    return bcrypt.hashpw(password.encode('utf-8'), salt).decode('utf-8')
+
+def verify_password(password: str, password_hash: str) -> bool:
+    """Verify a password against its hash"""
+    return bcrypt.checkpw(password.encode('utf-8'), password_hash.encode('utf-8'))
+
+def create_jwt_token(user_id: str, email: str) -> str:
+    """Create a JWT token for authentication"""
+    expiration = datetime.now(timezone.utc) + timedelta(days=JWT_EXPIRATION_DAYS)
+    payload = {
+        'user_id': user_id,
+        'email': email,
+        'exp': expiration
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+def verify_jwt_token(token: str) -> Optional[Dict[str, Any]]:
+    """Verify a JWT token and return its payload"""
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload
+    except jwt.ExpiredSignatureError:
+        return None
+    except jwt.InvalidTokenError:
+        return None
+
+async def get_current_user(request: Request) -> Optional[Dict[str, Any]]:
+    """Get current user from JWT token (cookie or header)"""
+    # Try cookie first
+    token = request.cookies.get('session_token')
+    
+    # Try Authorization header as fallback
+    if not token:
+        auth_header = request.headers.get('Authorization')
+        if auth_header and auth_header.startswith('Bearer '):
+            token = auth_header.split(' ')[1]
+    
+    if not token:
+        return None
+    
+    payload = verify_jwt_token(token)
+    if not payload:
+        return None
+    
+    # Get user from database
+    user = await db.users.find_one({'id': payload['user_id']}, {'_id': 0})
+    return user
+
+# ============= Authentication Routes =============
+
+@api_router.post("/auth/register")
+async def register(user_data: UserCreate):
+    """Register a new user with email and password"""
+    try:
+        # Check if user already exists
+        existing_user = await db.users.find_one({'email': user_data.email}, {'_id': 0})
+        if existing_user:
+            raise HTTPException(status_code=400, detail="Email already registered")
+        
+        # Create new user
+        user = User(
+            email=user_data.email,
+            name=user_data.name or user_data.email.split('@')[0],
+            password_hash=hash_password(user_data.password),
+            auth_provider="jwt"
+        )
+        
+        # Save to database
+        user_dict = user.model_dump()
+        user_dict['created_at'] = user_dict['created_at'].isoformat()
+        await db.users.insert_one(user_dict)
+        
+        # Create JWT token
+        token = create_jwt_token(user.id, user.email)
+        
+        # Create response
+        response = JSONResponse(content={
+            'success': True,
+            'user': {
+                'id': user.id,
+                'email': user.email,
+                'name': user.name,
+                'picture': user.picture
+            }
+        })
+        
+        # Set cookie
+        response.set_cookie(
+            key='session_token',
+            value=token,
+            httponly=True,
+            secure=True,
+            samesite='none',
+            max_age=JWT_EXPIRATION_DAYS * 24 * 60 * 60,
+            path='/'
+        )
+        
+        return response
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Registration error: {e}")
+        raise HTTPException(status_code=500, detail="Registration failed")
+
+@api_router.post("/auth/login")
+async def login(credentials: UserLogin):
+    """Login with email and password"""
+    try:
+        # Find user
+        user = await db.users.find_one({'email': credentials.email}, {'_id': 0})
+        if not user or not user.get('password_hash'):
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        
+        # Verify password
+        if not verify_password(credentials.password, user['password_hash']):
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        
+        # Create JWT token
+        token = create_jwt_token(user['id'], user['email'])
+        
+        # Create response
+        response = JSONResponse(content={
+            'success': True,
+            'user': {
+                'id': user['id'],
+                'email': user['email'],
+                'name': user['name'],
+                'picture': user.get('picture')
+            }
+        })
+        
+        # Set cookie
+        response.set_cookie(
+            key='session_token',
+            value=token,
+            httponly=True,
+            secure=True,
+            samesite='none',
+            max_age=JWT_EXPIRATION_DAYS * 24 * 60 * 60,
+            path='/'
+        )
+        
+        return response
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Login error: {e}")
+        raise HTTPException(status_code=500, detail="Login failed")
+
+@api_router.post("/auth/google")
+async def google_auth(session_data: SessionData):
+    """Process Google OAuth session"""
+    try:
+        # Get session data from Emergent OAuth service
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                EMERGENT_SESSION_URL,
+                headers={'X-Session-ID': session_data.session_id}
+            )
+            
+            if response.status_code != 200:
+                raise HTTPException(status_code=400, detail="Invalid session ID")
+            
+            oauth_data = response.json()
+        
+        # Check if user exists
+        user = await db.users.find_one({'email': oauth_data['email']}, {'_id': 0})
+        
+        if not user:
+            # Create new user
+            user_obj = User(
+                email=oauth_data['email'],
+                name=oauth_data['name'],
+                picture=oauth_data['picture'],
+                auth_provider="google"
+            )
+            user_dict = user_obj.model_dump()
+            user_dict['created_at'] = user_dict['created_at'].isoformat()
+            await db.users.insert_one(user_dict)
+            user = user_dict
+        
+        # Create JWT token (we manage our own sessions)
+        token = create_jwt_token(user['id'], user['email'])
+        
+        # Create response
+        response = JSONResponse(content={
+            'success': True,
+            'user': {
+                'id': user['id'],
+                'email': user['email'],
+                'name': user['name'],
+                'picture': user.get('picture')
+            }
+        })
+        
+        # Set cookie
+        response.set_cookie(
+            key='session_token',
+            value=token,
+            httponly=True,
+            secure=True,
+            samesite='none',
+            max_age=JWT_EXPIRATION_DAYS * 24 * 60 * 60,
+            path='/'
+        )
+        
+        return response
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Google auth error: {e}")
+        raise HTTPException(status_code=500, detail="Google authentication failed")
+
+@api_router.get("/auth/session")
+async def get_session(request: Request):
+    """Get current session data"""
+    user = await get_current_user(request)
+    
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    return {
+        'authenticated': True,
+        'user': {
+            'id': user['id'],
+            'email': user['email'],
+            'name': user['name'],
+            'picture': user.get('picture')
+        }
+    }
+
+@api_router.post("/auth/logout")
+async def logout():
+    """Logout user"""
+    response = JSONResponse(content={'success': True})
+    response.delete_cookie(key='session_token', path='/')
+    return response
+
+# ============= AI Chat Routes =============
+
+@api_router.post("/chat")
+async def chat(request: Request, message: ChatMessage):
+    """Chat with AI models (GPT-5, Claude, Gemini)"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        session_id = message.session_id or str(uuid.uuid4())
+        
+        # Get conversation history
+        conversation = await db.conversations.find_one(
+            {'user_id': user['id'], 'session_id': session_id},
+            {'_id': 0}
+        )
+        
+        if not conversation:
+            conversation = Conversation(
+                user_id=user['id'],
+                session_id=session_id,
+                model=message.model,
+                messages=[]
+            )
+        
+        # Initialize LLM Chat
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=session_id,
+            system_message="You are a helpful AI assistant."
+        )
+        
+        # Set model based on user choice
+        if message.model.startswith('gpt'):
+            chat.with_model("openai", message.model)
+        elif message.model.startswith('claude'):
+            chat.with_model("anthropic", message.model)
+        elif message.model.startswith('gemini'):
+            chat.with_model("gemini", message.model)
+        
+        # Send message
+        user_msg = UserMessage(text=message.message)
+        response_text = await chat.send_message(user_msg)
+        
+        # Update conversation
+        if isinstance(conversation, Conversation):
+            conversation.messages.append({'role': 'user', 'content': message.message})
+            conversation.messages.append({'role': 'assistant', 'content': response_text})
+            
+            conv_dict = conversation.model_dump()
+            conv_dict['created_at'] = conv_dict['created_at'].isoformat()
+            await db.conversations.replace_one(
+                {'user_id': user['id'], 'session_id': session_id},
+                conv_dict,
+                upsert=True
+            )
+        
+        return {
+            'success': True,
+            'response': response_text,
+            'session_id': session_id,
+            'model': message.model
+        }
+        
+    except Exception as e:
+        logger.error(f"Chat error: {e}")
+        raise HTTPException(status_code=500, detail=f"Chat failed: {str(e)}")
+
+@api_router.get("/chat/history/{session_id}")
+async def get_chat_history(request: Request, session_id: str):
+    """Get chat history for a session"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    conversation = await db.conversations.find_one(
+        {'user_id': user['id'], 'session_id': session_id},
+        {'_id': 0}
+    )
+    
+    if not conversation:
+        return {'messages': []}
+    
+    return {'messages': conversation['messages']}
+
+# ============= Image Generation Routes =============
+
+@api_router.post("/image/generate")
+async def generate_image(request: Request, image_request: ImageGenerateRequest):
+    """Generate images using OpenAI gpt-image-1"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        # Initialize image generator
+        image_gen = OpenAIImageGeneration(api_key=EMERGENT_LLM_KEY)
+        
+        # Generate images
+        images = await image_gen.generate_images(
+            prompt=image_request.prompt,
+            model="gpt-image-1",
+            number_of_images=image_request.number_of_images
+        )
+        
+        if not images or len(images) == 0:
+            raise HTTPException(status_code=500, detail="No image was generated")
+        
+        # Convert images to base64
+        image_base64_list = [base64.b64encode(img).decode('utf-8') for img in images]
+        
+        # Save to database
+        image_doc = {
+            'id': str(uuid.uuid4()),
+            'user_id': user['id'],
+            'prompt': image_request.prompt,
+            'images': image_base64_list,
+            'created_at': datetime.now(timezone.utc).isoformat()
+        }
+        await db.images.insert_one(image_doc)
+        
+        return {
+            'success': True,
+            'images': image_base64_list,
+            'prompt': image_request.prompt
+        }
+        
+    except Exception as e:
+        logger.error(f"Image generation error: {e}")
+        raise HTTPException(status_code=500, detail=f"Image generation failed: {str(e)}")
+
+# ============= Code Assistant Routes =============
+
+@api_router.post("/code/assist")
+async def code_assist(request: Request, code_request: CodeAssistRequest):
+    """Code assistance using GPT-5"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        # Create specialized code assistant prompt
+        system_message = f"You are an expert {code_request.language} programmer. Provide clear, well-documented, and efficient code solutions."
+        
+        prompt = code_request.prompt
+        if code_request.code_context:
+            prompt = f"Context:\n{code_request.code_context}\n\nTask:\n{prompt}"
+        
+        # Initialize LLM Chat for code
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=system_message
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        # Send message
+        user_msg = UserMessage(text=prompt)
+        response_text = await chat.send_message(user_msg)
+        
+        return {
+            'success': True,
+            'response': response_text,
+            'language': code_request.language
+        }
+        
+    except Exception as e:
+        logger.error(f"Code assist error: {e}")
+        raise HTTPException(status_code=500, detail=f"Code assistance failed: {str(e)}")
+
+# ============= Root Routes =============
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "AI Platform API is running", "version": "1.0.0"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.get("/health")
+async def health_check():
+    return {"status": "healthy"}
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -76,13 +535,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
