@@ -37,7 +37,7 @@ JWT_EXPIRATION_DAYS = 7
 EMERGENT_SESSION_URL = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
 
 # Create the main app without a prefix
-app = FastAPI(title="AI Platform API")
+app = FastAPI(title="Tribe AI API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
