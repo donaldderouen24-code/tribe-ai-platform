@@ -119,8 +119,8 @@ const Dashboard = ({ user, onLogout }) => {
               <Sparkles className="w-6 h-6 text-slate-950" />
             </div>
             <span className="text-2xl font-bold" style={{ fontFamily: 'Orbitron, sans-serif' }}>
-              <span className="bg-gradient-to-r from-cyan-400 via-teal-400 to-cyan-500 bg-clip-text text-transparent">AI</span>
-              <span className="text-slate-200">Platform</span>
+              <span className="bg-gradient-to-r from-cyan-400 via-teal-400 to-cyan-500 bg-clip-text text-transparent">Tribe</span>
+              <span className="text-slate-200">AI</span>
             </span>
           </div>
           
