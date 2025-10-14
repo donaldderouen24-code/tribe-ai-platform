@@ -102,9 +102,20 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Fix non-working music stations in Tribe AI Music. Add new genres: World News, Classical, Jazz, Blues, Country, and Oldies radio stations"
+user_problem_statement: "Fix non-working music stations in Tribe AI Music. Add new genres: World News, Classical, Jazz, Blues, Country, and Oldies radio stations. Enhance AI Chat with voice input, typing indicator, and rename to Alpha Chat Assistant"
 
 frontend:
+  - task: "Enhance AI Chat with voice input and typing indicator"
+    implemented: true
+    working: "NA"  # Needs testing
+    file: "/app/frontend/src/pages/Dashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Enhanced AI Chat with following features: 1) Renamed 'AI Chat Assistant' to 'Alpha Chat Assistant' with gradient styling. 2) Added voice input button (microphone) using Web Speech API for speech-to-text. 3) Added typing indicator that shows 'Alpha is typing...' when AI is responding. 4) Updated placeholder text to mention voice input. 5) Mic button shows recording state with red color and pulse animation. 6) Improved UI with mic and send buttons stacked vertically. Ready for testing."
   - task: "Add Oldies genre and fix remaining problematic stations"
     implemented: true
     working: "NA"  # Needs testing
