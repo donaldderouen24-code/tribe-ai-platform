@@ -365,14 +365,9 @@ const Dashboard = ({ user, onLogout }) => {
             <CriticalThinking />
           </TabsContent>
 
-          {/* Voice Tab (Placeholder) */}
+          {/* Alpha Voice Assistant Tab */}
           <TabsContent value="voice" data-testid="voice-panel">
-            <Card className="bg-slate-900/50 border-slate-700/50 p-12 text-center">
-              <Mic className="w-20 h-20 mx-auto mb-6 text-slate-600" />
-              <h2 className="text-3xl font-bold text-slate-300 mb-4" style={{ fontFamily: 'Orbitron, sans-serif' }}>Voice Assistant</h2>
-              <p className="text-slate-400 mb-6">This feature is coming soon! You'll be able to talk to AI naturally with voice transcription and synthesis.</p>
-              <p className="text-sm text-slate-500">To enable this feature, you'll need to provide your own OpenAI API key in Settings.</p>
-            </Card>
+            <AlphaVoice />
           </TabsContent>
         </Tabs>
       </main>
