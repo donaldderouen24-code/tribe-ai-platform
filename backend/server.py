@@ -1196,7 +1196,11 @@ class LawDownloadRequest(BaseModel):
 async def search_legal_info(request: LawSearchRequest):
     """Search for legal information using AI"""
     try:
-        chat = LlmChat(api_key=EMERGENT_LLM_KEY, model="gpt-5")
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4())
+        )
+        chat.with_model("openai", "gpt-5")
         
         prompt = f"""You are a legal information assistant. Provide accurate, helpful legal information about: {request.query}
 
