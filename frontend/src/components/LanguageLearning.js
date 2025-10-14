@@ -696,60 +696,110 @@ const LanguageLearning = () => {
         {/* Conversation Tab */}
         <TabsContent value="conversation" className="space-y-4">
           <Card className="bg-slate-900/50 border-slate-700/50 p-6">
-            <h3 className="text-xl font-bold text-slate-100 mb-4">Conversation Practice</h3>
+            <h3 className="text-xl font-bold text-slate-100 mb-4">Voice Conversation Practice</h3>
             <p className="text-slate-400 text-sm mb-6">
-              Have a real conversation with Alpha in {languages[selectedLanguage].name}!
+              Practice speaking {languages[selectedLanguage].name} naturally with Alpha - Just like talking to a native speaker!
             </p>
 
-            <div className="h-96 overflow-y-auto mb-6 space-y-4 p-4 bg-slate-950/50 rounded-lg border border-slate-800">
-              {conversationMessages.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-slate-400">
-                  <p>Start a conversation with Alpha in {languages[selectedLanguage].name}...</p>
+            {/* Voice Conversation Controls */}
+            {!isConversationActive ? (
+              <Card className="bg-gradient-to-br from-emerald-500/10 to-teal-500/10 border-emerald-500/30 p-8 text-center mb-6">
+                <div className="w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-full flex items-center justify-center">
+                  <MessageCircle className="w-12 h-12 text-emerald-400" />
                 </div>
-              ) : (
-                conversationMessages.map((msg, idx) => (
-                  <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[80%] rounded-lg p-4 ${
-                      msg.role === 'user'
-                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-slate-950'
-                        : 'bg-slate-800 text-slate-100 border border-slate-700'
-                    }`}>
-                      <p className="text-xs opacity-70 mb-1">{msg.role === 'user' ? 'You' : 'Alpha'}</p>
-                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                <h4 className="text-2xl font-bold text-slate-100 mb-2">Start Voice Conversation</h4>
+                <p className="text-slate-400 mb-6">
+                  Click the button below and start speaking in {languages[selectedLanguage].name}. 
+                  Alpha will listen and respond naturally!
+                </p>
+                <Button
+                  onClick={startVoiceConversation}
+                  className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 border-0 px-8 py-6 text-lg"
+                  data-testid="start-conversation-btn"
+                >
+                  <Mic className="w-6 h-6 mr-2" />
+                  Start Voice Conversation
+                </Button>
+                <p className="text-xs text-slate-500 mt-4">
+                  💡 Tip: Speak clearly and wait for Alpha to respond before speaking again
+                </p>
+              </Card>
+            ) : (
+              <>
+                {/* Active Conversation */}
+                <Card className="bg-emerald-950/20 border-emerald-500/40 p-4 mb-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-4 h-4 rounded-full ${isListeningConversation ? 'bg-emerald-400 animate-pulse' : conversationLoading ? 'bg-yellow-400 animate-pulse' : 'bg-slate-600'}`}></div>
+                      <div>
+                        <p className="text-sm font-semibold text-emerald-400">
+                          {isListeningConversation ? '🎤 Listening to you...' : 
+                           conversationLoading ? '💬 Alpha is responding...' : 
+                           '✅ Ready - Speak now!'}
+                        </p>
+                        <p className="text-xs text-slate-400">Conversation in {languages[selectedLanguage].name}</p>
+                      </div>
                     </div>
+                    <Button
+                      onClick={stopVoiceConversation}
+                      variant="outline"
+                      className="border-red-500/50 hover:border-red-500 text-red-400"
+                      data-testid="stop-conversation-btn"
+                    >
+                      Stop Conversation
+                    </Button>
                   </div>
-                ))
-              )}
-              {conversationLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-slate-800 text-slate-100 border border-slate-700 rounded-lg p-4">
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  </div>
-                </div>
-              )}
-            </div>
+                </Card>
 
-            <div className="flex gap-3">
-              <Input
-                placeholder={`Type in ${languages[selectedLanguage].name}...`}
-                value={conversationInput}
-                onChange={(e) => setConversationInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleConversation();
-                  }
-                }}
-                className="bg-slate-800 border-slate-600 text-slate-100"
-              />
-              <Button
-                onClick={handleConversation}
-                disabled={conversationLoading || !conversationInput.trim()}
-                className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 border-0"
-              >
-                <MessageCircle className="w-5 h-5" />
-              </Button>
-            </div>
+                {/* Conversation History */}
+                <div className="h-96 overflow-y-auto space-y-4 p-4 bg-slate-950/50 rounded-lg border border-slate-800 mb-6">
+                  {conversationMessages.length === 0 ? (
+                    <div className="h-full flex items-center justify-center text-slate-400">
+                      <div className="text-center">
+                        <Mic className="w-16 h-16 mx-auto mb-4 text-emerald-400 animate-pulse" />
+                        <p>Waiting for you to speak...</p>
+                      </div>
+                    </div>
+                  ) : (
+                    conversationMessages.map((msg, idx) => (
+                      <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2 duration-300`}>
+                        <div className={`max-w-[80%] rounded-lg p-4 ${
+                          msg.role === 'user'
+                            ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-slate-950'
+                            : 'bg-slate-800 text-slate-100 border border-slate-700'
+                        }`}>
+                          <div className="flex items-center gap-2 mb-1">
+                            {msg.role === 'user' ? (
+                              <Mic className="w-3 h-3" />
+                            ) : (
+                              <Volume2 className="w-3 h-3" />
+                            )}
+                            <p className="text-xs opacity-70">{msg.role === 'user' ? 'You' : 'Alpha'}</p>
+                          </div>
+                          <p className="whitespace-pre-wrap">{msg.content}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                  {conversationLoading && (
+                    <div className="flex justify-start">
+                      <div className="bg-slate-800 text-slate-100 border border-slate-700 rounded-lg p-4 flex items-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span className="text-sm">Alpha is thinking...</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Instructions */}
+                <Card className="bg-gradient-to-br from-emerald-500/5 to-teal-500/5 border-emerald-500/20 p-4">
+                  <p className="text-sm text-slate-300">
+                    <strong className="text-emerald-400">How it works:</strong> Speak naturally in {languages[selectedLanguage].name}. 
+                    Alpha will listen, understand, and respond. The conversation continues automatically - just wait for Alpha to finish speaking, then talk again!
+                  </p>
+                </Card>
+              </>
+            )}
           </Card>
         </TabsContent>
       </Tabs>
