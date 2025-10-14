@@ -8,6 +8,8 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
+import ShareButton from '../components/ShareButton';
+import { shareBase64Image, shareText, downloadFile } from '../utils/shareUtils';
 import CriticalThinking from '../components/CriticalThinking';
 import AlphaVoice from '../components/AlphaVoice';
 import LanguageLearning from '../components/LanguageLearning';
