@@ -83,10 +83,16 @@ const TribeAIMusic = () => {
       { name: 'Radio Paradise - Eclectic', url: 'https://stream.radioparadise.com/eclectic-128', country: 'USA', genre: 'Eclectic/Jazz' }
     ],
     blues: [
-      { name: 'SomaFM - Boot Liquor', url: 'http://ice2.somafm.com/bootliquor-128-mp3', country: 'USA', genre: 'Americana/Blues' },
-      { name: 'SomaFM - Seven Inch Soul', url: 'http://ice2.somafm.com/7soul-128-mp3', country: 'USA', genre: 'Vintage Soul/Blues' },
-      { name: 'Radio Paradise - Rock Mix', url: 'https://stream.radioparadise.com/rock-128', country: 'USA', genre: 'Blues Rock' },
-      { name: 'BBC Radio 6 Music', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_6music', country: 'UK', genre: 'Alternative/Blues' }
+      { name: 'SomaFM - Boot Liquor', url: 'http://ice1.somafm.com/bootliquor-128-mp3', country: 'USA', genre: 'Americana/Blues' },
+      { name: 'SomaFM - Deep Space One', url: 'http://ice1.somafm.com/deepspaceone-128-mp3', country: 'USA', genre: 'Deep Blues/Ambient' },
+      { name: 'Radio Paradise - Rock Mix', url: 'http://stream.radioparadise.com/rock-128', country: 'USA', genre: 'Blues Rock' },
+      { name: 'BBC Radio 6 Music', url: 'http://stream.live.vc.bbcmedia.co.uk/bbc_6music', country: 'UK', genre: 'Alternative/Blues' }
+    ],
+    country: [
+      { name: 'SomaFM - Boot Liquor', url: 'http://ice1.somafm.com/bootliquor-128-mp3', country: 'USA', genre: 'Country/Folk' },
+      { name: 'KEXP Seattle', url: 'http://live-mp3-128.kexp.org/kexp128.mp3', country: 'USA', genre: 'Americana/Country' },
+      { name: 'Radio Paradise - Main', url: 'http://stream.radioparadise.com/mp3-128', country: 'USA', genre: 'Eclectic/Country' },
+      { name: 'SomaFM - Folk Forward', url: 'http://ice1.somafm.com/folkfwd-128-mp3', country: 'USA', genre: 'Folk/Country' }
     ]
   };
 
