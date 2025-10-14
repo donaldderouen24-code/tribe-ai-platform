@@ -114,7 +114,7 @@ const TribeOffice = () => {
   };
 
   // Create Word Document
-  const createWordDocument = async () => {
+  const createWordDocument = async (shouldShare = false) => {
     if (!wordTitle.trim()) {
       toast.error('Please enter a document title');
       return;
@@ -132,13 +132,22 @@ const TribeOffice = () => {
         { responseType: 'blob' }
       );
 
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${wordTitle.replace(/\s+/g, '_')}.docx`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const fileName = `${wordTitle.replace(/\s+/g, '_')}.docx`;
+      const blob = new Blob([response.data]);
+
+      if (shouldShare) {
+        // Share the document
+        await shareFile({
+          title: wordTitle,
+          text: `Check out my document created with Tribe Office!`,
+          file: blob,
+          fileName: fileName,
+          onFallback: () => downloadFile(blob, fileName)
+        });
+      } else {
+        // Download the document
+        downloadFile(blob, fileName);
+      }
 
       toast.success('Word document created successfully!');
     } catch (error) {
