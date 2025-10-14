@@ -822,7 +822,7 @@ const LanguageLearning = () => {
               <>
                 {/* Active Conversation */}
                 <Card className="bg-emerald-950/20 border-emerald-500/40 p-4 mb-6">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div className={`w-4 h-4 rounded-full ${isListeningConversation ? 'bg-emerald-400 animate-pulse' : conversationLoading ? 'bg-yellow-400 animate-pulse' : 'bg-slate-600'}`}></div>
                       <div>
@@ -834,14 +834,30 @@ const LanguageLearning = () => {
                         <p className="text-xs text-slate-400">Conversation in {languages[selectedLanguage].name}</p>
                       </div>
                     </div>
-                    <Button
-                      onClick={stopVoiceConversation}
-                      variant="outline"
-                      className="border-red-500/50 hover:border-red-500 text-red-400"
-                      data-testid="stop-conversation-btn"
-                    >
-                      Stop Conversation
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={manualTalk}
+                        disabled={isListeningConversation || conversationLoading}
+                        size="sm"
+                        className="bg-emerald-500 hover:bg-emerald-600 text-slate-950"
+                        data-testid="push-to-talk-btn"
+                      >
+                        <Mic className="w-4 h-4 mr-1" />
+                        Talk
+                      </Button>
+                      <Button
+                        onClick={stopVoiceConversation}
+                        size="sm"
+                        variant="outline"
+                        className="border-red-500/50 hover:border-red-500 text-red-400"
+                        data-testid="stop-conversation-btn"
+                      >
+                        Stop
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="text-xs text-slate-400 bg-slate-900/50 rounded p-2">
+                    💡 <strong>Tip:</strong> If auto-listening doesn't work, use the "Talk" button to speak manually
                   </div>
                 </Card>
 
