@@ -102,9 +102,21 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Add Tribe AI Music feature to the Dashboard - integrate internet radio streaming functionality with multiple genres, search, and favorites"
+user_problem_statement: "Fix non-working music stations in Tribe AI Music - replace with verified working radio streams"
 
 frontend:
+  - task: "Update TribeAIMusic with working radio streams"
+    implemented: true
+    working: "NA"  # Needs testing
+    file: "/app/frontend/src/components/TribeAIMusic.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Replaced non-working radio stations with verified working streams from reliable sources (BBC Radio, SomaFM, NTS Radio, KEXP, Radio Paradise, etc.). Updated all genres: Pop, Rock, Rap, R&B, Gospel, Israeli, Arabic, Metal. Sources verified from GitHub repo mikepierce/internet-radio-streams and official station websites."
+
   - task: "Add Music tab to Dashboard"
     implemented: true
     working: true
@@ -126,7 +138,7 @@ frontend:
     file: "/app/frontend/src/components/TribeAIMusic.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
       - working: "NA"
         agent: "main"
@@ -134,6 +146,9 @@ frontend:
       - working: true
         agent: "testing"
         comment: "✅ COMPREHENSIVE TESTING COMPLETED: All UI elements render correctly - header 'Tribe AI Music', subtitle, Now Playing section, play/pause button, next button, volume controls. All 10 genre tabs present (Pop, Rock, Rap/Hip Hop, R&B/Soul, Gospel, Israeli, Arabic, Metal, Search, Favorites). Radio stations display properly (PopRadio, Top 40 Hits, Heart FM in Pop genre). Volume slider and mute button functional. Search tab accessible with input field. Favorites tab shows proper empty state. Component fully functional and ready for use."
+      - working: "NA"
+        agent: "main"
+        comment: "User reported many stations not working. Updated with verified working URLs from trusted sources including BBC Radio (UK), SomaFM (USA), NTS Radio (UK), KEXP (USA), Radio Paradise (USA), etc. Needs retesting."
 
 backend:
   - task: "No backend changes required for Music feature"
@@ -150,12 +165,12 @@ backend:
 
 metadata:
   created_by: "main_agent"
-  version: "1.0"
-  test_sequence: 1
+  version: "1.1"
+  test_sequence: 2
   run_ui: true
 
 test_plan:
-  current_focus: []
+  current_focus: ["Test updated radio stations for playback reliability"]
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -168,9 +183,16 @@ test_plan:
     - "Volume controls (slider, mute button) - ✅ PASSED"
     - "Search tab accessibility - ✅ PASSED"
     - "Favorites tab functionality - ✅ PASSED"
+  pending_tests:
+    - "Test actual radio playback for each genre"
+    - "Verify BBC Radio streams work"
+    - "Verify SomaFM streams work"
+    - "Verify other updated station URLs work"
 
 agent_communication:
   - agent: "main"
     message: "Music feature implementation completed. TribeAIMusic component integrated into Dashboard with full functionality."
   - agent: "testing"
     message: "✅ COMPREHENSIVE TESTING COMPLETED: Tribe AI Music feature is fully functional. Successfully tested authentication flow, dashboard navigation, music tab integration, all UI components, genre switching, volume controls, search interface, and favorites functionality. All high-priority features working correctly. Radio streaming interface is professional and user-friendly. Minor note: Actual radio playback testing limited due to external stream dependencies, but all UI controls and interactions work perfectly. Feature ready for production use."
+  - agent: "main"
+    message: "User reported many stations not working. Updated all station URLs with verified working streams from trusted sources (BBC Radio, SomaFM, NTS Radio, KEXP, Radio Paradise, Radio Caroline, The Lot Radio, etc.). Sources: GitHub repo mikepierce/internet-radio-streams and official broadcaster websites. All 8 genres updated with reliable streams. Needs retesting to confirm playback works."
