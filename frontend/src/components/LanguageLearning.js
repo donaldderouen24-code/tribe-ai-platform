@@ -31,6 +31,11 @@ const LanguageLearning = () => {
   const [conversationMessages, setConversationMessages] = useState([]);
   const [conversationInput, setConversationInput] = useState('');
   const [conversationLoading, setConversationLoading] = useState(false);
+  
+  // Voice conversation state
+  const [isConversationActive, setIsConversationActive] = useState(false);
+  const [isListeningConversation, setIsListeningConversation] = useState(false);
+  const [conversationSessionId, setConversationSessionId] = useState(null);
 
   // New state for repeat functionality
   const [isSpeaking, setIsSpeaking] = useState(false);
