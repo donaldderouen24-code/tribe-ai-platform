@@ -342,7 +342,15 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus: ["Test new Oldies genre", "Verify all simplified station URLs work", "Focus on SomaFM/BBC/Radio Paradise reliability"]
+  current_focus: 
+    - "Test Web Share API functionality on mobile devices"
+    - "Verify share buttons appear in all features (Tribe Studio, Tribe Office, Image Generator, Alpha Chat)"
+    - "Test canvas drawing share (PNG export)"
+    - "Test AI video sharing"
+    - "Test document sharing (Word, Excel, PowerPoint)"
+    - "Test image sharing from Image Generator"
+    - "Test chat conversation sharing"
+    - "Verify fallback to download on desktop browsers"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
