@@ -225,6 +225,10 @@ const Dashboard = ({ user, onLogout }) => {
               <Music className="w-4 h-4 mr-2" />
               Tribe AI Music
             </TabsTrigger>
+            <TabsTrigger value="law" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-slate-950" data-testid="tab-law">
+              <Scale className="w-4 h-4 mr-2" />
+              Law Library
+            </TabsTrigger>
           </TabsList>
 
           {/* Chat Tab */}
