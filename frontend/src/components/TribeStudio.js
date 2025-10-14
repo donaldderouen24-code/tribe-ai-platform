@@ -465,14 +465,38 @@ const TribeStudio = () => {
               {/* Image Upload (Optional) */}
               <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Upload Image (Optional - for Image-to-Video)</label>
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="bg-slate-800 border-slate-600 text-slate-100"
-                />
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Camera Capture */}
+                  <label className="cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                    <div className="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-lg hover:border-purple-500/50 transition-all text-center">
+                      <Upload className="w-4 h-4 text-purple-400" />
+                      <span className="text-sm text-purple-300">Take Photo</span>
+                    </div>
+                  </label>
+                  
+                  {/* File Upload */}
+                  <label className="cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                    <div className="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-500/30 rounded-lg hover:border-blue-500/50 transition-all text-center">
+                      <Upload className="w-4 h-4 text-blue-400" />
+                      <span className="text-sm text-blue-300">Choose File</span>
+                    </div>
+                  </label>
+                </div>
                 {uploadedImage && (
-                  <p className="text-xs text-green-400 mt-1">✓ Image uploaded: {uploadedImage.name}</p>
+                  <p className="text-xs text-green-400 mt-2">✓ Image uploaded: {uploadedImage.name}</p>
                 )}
               </div>
 
