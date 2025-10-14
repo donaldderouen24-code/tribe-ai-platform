@@ -1236,7 +1236,11 @@ Be informative but remind users this is general information and not legal advice
 async def ai_form_assist(request: LawAssistRequest):
     """AI-guided form filling assistant"""
     try:
-        chat = LlmChat(api_key=EMERGENT_LLM_KEY, model="gpt-5")
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4())
+        )
+        chat.with_model("openai", "gpt-5")
         
         # Build conversation context
         conversation_text = "\n".join([
