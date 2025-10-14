@@ -102,9 +102,20 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Fix non-working music stations in Tribe AI Music - replace with verified working radio streams. Add new genres: World News, Classical, Jazz, Blues, and Country radio stations"
+user_problem_statement: "Fix non-working music stations in Tribe AI Music. Add new genres: World News, Classical, Jazz, Blues, Country, and Oldies radio stations"
 
 frontend:
+  - task: "Add Oldies genre and fix remaining problematic stations"
+    implemented: true
+    working: "NA"  # Needs testing
+    file: "/app/frontend/src/components/TribeAIMusic.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "User reported stations still not working. Final cleanup: 1) Added OLDIES genre with 4 stations (SomaFM Left Coast 70s, SomaFM Underground 80s, SomaFM Covers, Radio Paradise Rock). 2) Removed problematic Israeli streams (Galei Israel, Radio Kol Chai) and replaced with reliable SomaFM Ambient stations. 3) Removed Al Jazeera HLS stream (m3u8 doesn't work well in HTML5 audio) from Arabic. 4) Removed KEXP from Country (AAC-only, no MP3). 5) Focused on ONLY SomaFM, BBC, Radio Paradise, and verified MP3 streams. All stations now use simple HTTP MP3 format for maximum compatibility."
   - task: "Add Country genre and fix station URLs"
     implemented: true
     working: "NA"  # Needs testing
