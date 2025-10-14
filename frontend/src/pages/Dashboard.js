@@ -450,6 +450,11 @@ const Dashboard = ({ user, onLogout }) => {
           <TabsContent value="music" data-testid="music-panel">
             <TribeAIMusic />
           </TabsContent>
+
+          {/* Law Library Tab */}
+          <TabsContent value="law" data-testid="law-panel">
+            <LawLibrary />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
