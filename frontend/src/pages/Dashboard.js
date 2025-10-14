@@ -202,9 +202,9 @@ const Dashboard = ({ user, onLogout }) => {
       <main className="max-w-7xl mx-auto px-6 py-8" data-testid="dashboard-container">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           {/* Two-Row Tab Layout */}
-          <div className="bg-slate-800/50 border border-slate-700/50 rounded-lg p-3 mb-8 space-y-2">
+          <div className="space-y-2 mb-8">
             {/* First Row */}
-            <div className="flex flex-wrap gap-2">
+            <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start">
               <TabsTrigger value="chat" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-chat">
                 <MessageSquare className="w-4 h-4 mr-2" />
                 Alpha Chat
@@ -225,10 +225,10 @@ const Dashboard = ({ user, onLogout }) => {
                 <Mic className="w-4 h-4 mr-2" />
                 Alpha Voice
               </TabsTrigger>
-            </div>
+            </TabsList>
             
             {/* Second Row */}
-            <div className="flex flex-wrap gap-2">
+            <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start">
               <TabsTrigger value="language" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-language">
                 <Globe className="w-4 h-4 mr-2" />
                 Learn Languages
@@ -249,7 +249,7 @@ const Dashboard = ({ user, onLogout }) => {
                 <Palette className="w-4 h-4 mr-2" />
                 Tribe Studio
               </TabsTrigger>
-            </div>
+            </TabsList>
           </div>
 
           {/* Chat Tab */}
