@@ -508,7 +508,7 @@ const TribeAIMusic = () => {
       <Card className="bg-gradient-to-br from-pink-500/10 to-purple-500/10 border-pink-500/20 p-4">
         <p className="text-sm text-slate-300">
           <strong className="text-pink-400">🎵 Enjoy free music & news!</strong> Listen to radio stations from around the world while you work. 
-          Stream Pop, Rock, Hip Hop, R&B, Gospel, World News, Classical, Jazz, Blues, and more! All streams are legal and free. Use the heart icon to save your favorites!
+          Stream Pop, Rock, Hip Hop, R&B, Gospel, World News, Classical, Jazz, Blues, Country, and more! All streams are legal and free. Use the heart icon to save your favorites!
         </p>
       </Card>
     </div>
