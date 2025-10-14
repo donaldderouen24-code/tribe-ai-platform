@@ -1335,6 +1335,185 @@ async def download_filled_form(request: LawDownloadRequest):
         logger.error(f"PDF generation error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
+# ===== Tribe Office Endpoints =====
+# Option 1: Local Document Generation
+class WordDocRequest(BaseModel):
+    title: str
+    paragraphs: List[str]
+    heading: Optional[str] = None
+
+class ExcelSheetRequest(BaseModel):
+    filename: str
+    sheet_name: str
+    data: List[List[Any]]
+    headers: Optional[List[str]] = None
+
+class PowerPointRequest(BaseModel):
+    title: str
+    slides: List[Dict[str, Any]]  # Each slide has 'title', 'content' (list), 'type' ('title', 'bullet', 'blank')
+
+@api_router.post("/office/word/create")
+async def create_word_document(request: WordDocRequest):
+    """Create Word document using python-docx (Option 1: Local Generation)"""
+    try:
+        from docx import Document
+        from docx.shared import Pt, Inches
+        from io import BytesIO
+        
+        # Create document
+        doc = Document()
+        
+        # Add title
+        title = doc.add_heading(request.title, level=0)
+        
+        # Add optional heading
+        if request.heading:
+            doc.add_heading(request.heading, level=1)
+        
+        # Add paragraphs
+        for para_text in request.paragraphs:
+            doc.add_paragraph(para_text)
+        
+        # Save to buffer
+        buffer = BytesIO()
+        doc.save(buffer)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            buffer,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": f"attachment; filename={request.title.replace(' ', '_')}.docx"}
+        )
+    except Exception as e:
+        logger.error(f"Word document creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/office/excel/create")
+async def create_excel_spreadsheet(request: ExcelSheetRequest):
+    """Create Excel spreadsheet using openpyxl (Option 1: Local Generation)"""
+    try:
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill
+        from io import BytesIO
+        
+        # Create workbook
+        wb = Workbook()
+        ws = wb.active
+        ws.title = request.sheet_name
+        
+        # Add headers if provided
+        if request.headers:
+            ws.append(request.headers)
+            # Style headers
+            for cell in ws[1]:
+                cell.font = Font(bold=True, color="FFFFFF")
+                cell.fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
+        
+        # Add data
+        for row in request.data:
+            ws.append(row)
+        
+        # Auto-adjust column widths
+        for column in ws.columns:
+            max_length = 0
+            column_letter = column[0].column_letter
+            for cell in column:
+                try:
+                    if len(str(cell.value)) > max_length:
+                        max_length = len(cell.value)
+                except:
+                    pass
+            adjusted_width = min(max_length + 2, 50)
+            ws.column_dimensions[column_letter].width = adjusted_width
+        
+        # Save to buffer
+        buffer = BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            buffer,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f"attachment; filename={request.filename}.xlsx"}
+        )
+    except Exception as e:
+        logger.error(f"Excel spreadsheet creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/office/powerpoint/create")
+async def create_powerpoint_presentation(request: PowerPointRequest):
+    """Create PowerPoint presentation using python-pptx (Option 1: Local Generation)"""
+    try:
+        from pptx import Presentation
+        from pptx.util import Inches, Pt
+        from io import BytesIO
+        
+        # Create presentation
+        prs = Presentation()
+        
+        # Process each slide
+        for slide_data in request.slides:
+            slide_type = slide_data.get('type', 'bullet')
+            slide_title = slide_data.get('title', '')
+            slide_content = slide_data.get('content', [])
+            
+            if slide_type == 'title':
+                # Title slide
+                slide_layout = prs.slide_layouts[0]
+                slide = prs.slides.add_slide(slide_layout)
+                slide.shapes.title.text = slide_title
+                if slide_content and len(slide_content) > 0:
+                    slide.placeholders[1].text = slide_content[0]
+            
+            elif slide_type == 'bullet':
+                # Bullet slide
+                slide_layout = prs.slide_layouts[1]
+                slide = prs.slides.add_slide(slide_layout)
+                slide.shapes.title.text = slide_title
+                
+                # Add bullets
+                text_frame = slide.placeholders[1].text_frame
+                text_frame.clear()
+                for item in slide_content:
+                    p = text_frame.add_paragraph()
+                    p.text = str(item)
+                    p.level = 0
+            
+            else:  # blank
+                slide_layout = prs.slide_layouts[6]
+                slide = prs.slides.add_slide(slide_layout)
+        
+        # Save to buffer
+        buffer = BytesIO()
+        prs.save(buffer)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            buffer,
+            media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            headers={"Content-Disposition": f"attachment; filename={request.title.replace(' ', '_')}.pptx"}
+        )
+    except Exception as e:
+        logger.error(f"PowerPoint presentation creation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Option 2 & 3: Cloud Integration Setup Endpoints
+@api_router.get("/office/integrations/status")
+async def get_integration_status():
+    """Get status of Microsoft and Google integrations"""
+    return {
+        "microsoft": {
+            "available": False,
+            "message": "Microsoft Graph API integration available. Requires Microsoft 365 account setup.",
+            "setup_url": "https://portal.azure.com"
+        },
+        "google": {
+            "available": False,
+            "message": "Google Workspace API integration available. Requires Google Cloud Project setup.",
+            "setup_url": "https://console.cloud.google.com"
+        }
+    }
+
 @api_router.get("/health")
 async def health_check():
     return {"status": "healthy"}
