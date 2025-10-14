@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Globe, BookOpen, Mic, Volume2, Play, Award, Target, MessageCircle, Loader2 } from 'lucide-react';
+import { Globe, BookOpen, Mic, Volume2, Play, Award, Target, MessageCircle, Loader2, Pause, RotateCw } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Input } from './ui/input';
+import { Slider } from './ui/slider';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -30,6 +31,15 @@ const LanguageLearning = () => {
   const [conversationMessages, setConversationMessages] = useState([]);
   const [conversationInput, setConversationInput] = useState('');
   const [conversationLoading, setConversationLoading] = useState(false);
+
+  // New state for repeat functionality
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [repeatCount, setRepeatCount] = useState(3);
+  const [currentRepeat, setCurrentRepeat] = useState(0);
+  const [repeatDelay, setRepeatDelay] = useState(1.5);
+  const [currentUtterance, setCurrentUtterance] = useState(null);
+  const repeatIntervalRef = useRef(null);
 
   const recognitionRef = useRef(null);
   const synthRef = useRef(window.speechSynthesis);
