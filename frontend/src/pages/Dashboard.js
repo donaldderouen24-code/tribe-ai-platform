@@ -230,7 +230,9 @@ const Dashboard = ({ user, onLogout }) => {
           <TabsContent value="chat" className="space-y-6" data-testid="chat-panel">
             <Card className="bg-slate-900/50 border-slate-700/50 p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>AI Chat Assistant</h2>
+                <h2 className="text-2xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+                  <span className="bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">Alpha</span> Chat Assistant
+                </h2>
                 <Select value={chatModel} onValueChange={setChatModel}>
                   <SelectTrigger className="w-64 bg-slate-800 border-slate-600 text-slate-100">
                     <SelectValue />
@@ -248,7 +250,7 @@ const Dashboard = ({ user, onLogout }) => {
               <div className="h-96 overflow-y-auto mb-6 space-y-4 p-4 bg-slate-950/50 rounded-lg border border-slate-800" data-testid="chat-messages">
                 {chatHistory.length === 0 ? (
                   <div className="h-full flex items-center justify-center text-slate-400">
-                    <p>Start a conversation with AI...</p>
+                    <p>Start a conversation with Alpha...</p>
                   </div>
                 ) : (
                   chatHistory.map((msg, idx) => (
@@ -263,10 +265,13 @@ const Dashboard = ({ user, onLogout }) => {
                     </div>
                   ))
                 )}
-                {chatLoading && (
+                {isTyping && (
                   <div className="flex justify-start">
                     <div className="bg-slate-800 text-slate-100 border border-slate-700 rounded-lg p-4">
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <div className="flex items-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span className="text-sm text-slate-400">Alpha is typing...</span>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -275,7 +280,7 @@ const Dashboard = ({ user, onLogout }) => {
               {/* Chat Input */}
               <div className="flex gap-3">
                 <Textarea 
-                  placeholder="Type your message..."
+                  placeholder="Type your message or use voice input..."
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
                   onKeyDown={(e) => {
@@ -288,14 +293,24 @@ const Dashboard = ({ user, onLogout }) => {
                   rows={3}
                   data-testid="chat-input"
                 />
-                <Button 
-                  onClick={handleSendMessage}
-                  disabled={chatLoading || !chatMessage.trim()}
-                  className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-slate-950 border-0 h-auto px-6"
-                  data-testid="send-message-btn"
-                >
-                  <Send className="w-5 h-5" />
-                </Button>
+                <div className="flex flex-col gap-2">
+                  <Button 
+                    onClick={handleVoiceInput}
+                    disabled={isRecording || chatLoading}
+                    className={`${isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'} text-white border-0 h-auto px-6`}
+                    data-testid="voice-input-btn"
+                  >
+                    <Mic className={`w-5 h-5 ${isRecording ? 'animate-pulse' : ''}`} />
+                  </Button>
+                  <Button 
+                    onClick={handleSendMessage}
+                    disabled={chatLoading || !chatMessage.trim()}
+                    className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-slate-950 border-0 h-auto px-6"
+                    data-testid="send-message-btn"
+                  >
+                    <Send className="w-5 h-5" />
+                  </Button>
+                </div>
               </div>
             </Card>
           </TabsContent>
