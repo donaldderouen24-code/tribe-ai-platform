@@ -321,17 +321,28 @@ const Dashboard = ({ user, onLogout }) => {
                 <h2 className="text-2xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>
                   <span className="bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">Alpha</span> Chat Assistant
                 </h2>
-                <Select value={chatModel} onValueChange={setChatModel}>
-                  <SelectTrigger className="w-64 bg-slate-800 border-slate-600 text-slate-100">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-600">
-                    <SelectItem value="gpt-5">GPT-5 (OpenAI)</SelectItem>
-                    <SelectItem value="gpt-5-mini">GPT-5 Mini (OpenAI)</SelectItem>
-                    <SelectItem value="claude-4-sonnet-20250514">Claude 4 Sonnet (Anthropic)</SelectItem>
-                    <SelectItem value="gemini-2.5-pro">Gemini 2.5 Pro (Google)</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center gap-3">
+                  {chatHistory.length > 0 && (
+                    <ShareButton
+                      onClick={handleShareChat}
+                      variant="outline"
+                      size="sm"
+                      className="text-cyan-400 border-cyan-400/30 hover:border-cyan-400"
+                      label="Share Chat"
+                    />
+                  )}
+                  <Select value={chatModel} onValueChange={setChatModel}>
+                    <SelectTrigger className="w-64 bg-slate-800 border-slate-600 text-slate-100">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-600">
+                      <SelectItem value="gpt-5">GPT-5 (OpenAI)</SelectItem>
+                      <SelectItem value="gpt-5-mini">GPT-5 Mini (OpenAI)</SelectItem>
+                      <SelectItem value="claude-4-sonnet-20250514">Claude 4 Sonnet (Anthropic)</SelectItem>
+                      <SelectItem value="gemini-2.5-pro">Gemini 2.5 Pro (Google)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               
               {/* Chat Messages */}
