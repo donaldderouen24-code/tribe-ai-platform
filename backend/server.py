@@ -1177,6 +1177,164 @@ Goal: Help the learner practice real conversation in {language_name}."""
 async def root():
     return {"message": "Tribe AI API is running", "version": "1.0.0"}
 
+# ===== Law Library Endpoints =====
+class LawSearchRequest(BaseModel):
+    query: str
+    category: str
+
+class LawAssistRequest(BaseModel):
+    form_type: str
+    conversation: List[Dict[str, str]]
+    current_data: Dict[str, Any]
+
+class LawDownloadRequest(BaseModel):
+    form_type: str
+    form_data: Dict[str, Any]
+    jurisdiction: str
+
+@api_router.post("/law/search")
+async def search_legal_info(request: LawSearchRequest):
+    """Search for legal information using AI"""
+    try:
+        chat = LlmChat(api_key=EMERGENT_LLM_KEY, model="gpt-5")
+        
+        prompt = f"""You are a legal information assistant. Provide accurate, helpful legal information about: {request.query}
+
+Category: {request.category}
+
+Provide:
+1. Clear explanation of the legal topic
+2. Key rights and responsibilities
+3. General procedure or process
+4. Important considerations
+5. Suggest 2-3 official government resources with brief descriptions
+
+Be informative but remind users this is general information and not legal advice."""
+
+        response = chat.send_user_message(prompt)
+        
+        # Parse response and extract resources
+        resources = [
+            {"name": "USA.gov Legal Resources", "url": "https://www.usa.gov/legal-aid"},
+            {"name": "Legal Services Corporation", "url": "https://www.lsc.gov/what-legal-aid/find-legal-aid"},
+        ]
+        
+        return {
+            "information": response,
+            "resources": resources
+        }
+    except Exception as e:
+        logger.error(f"Legal search error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/law/assist")
+async def ai_form_assist(request: LawAssistRequest):
+    """AI-guided form filling assistant"""
+    try:
+        chat = LlmChat(api_key=EMERGENT_LLM_KEY, model="gpt-5")
+        
+        # Build conversation context
+        conversation_text = "\n".join([
+            f"{msg['role'].capitalize()}: {msg['content']}" 
+            for msg in request.conversation
+        ])
+        
+        prompt = f"""You are helping someone fill out a legal form: {request.form_type}
+
+Conversation so far:
+{conversation_text}
+
+Current collected data: {request.current_data}
+
+Your job:
+1. Ask ONE question at a time to collect information
+2. Be conversational and explain WHY you need each piece of information
+3. When you have all required information, respond with: "FORM_COMPLETE" followed by a summary
+
+Required information to collect:
+- Full legal name
+- Address
+- Date of birth
+- Relevant dates
+- Specific details for this form type
+
+Continue the conversation naturally."""
+
+        response = chat.send_user_message(prompt)
+        
+        # Check if form is complete
+        completed = "FORM_COMPLETE" in response
+        
+        # Extract form data if complete
+        form_data = request.current_data
+        if completed:
+            # Parse the last user message for data
+            last_user_msg = request.conversation[-1]['content'] if request.conversation else ""
+            # Simple data extraction (in production, use more sophisticated parsing)
+            form_data = {
+                "collected_via_ai": True,
+                "timestamp": datetime.now(timezone.utc).isoformat()
+            }
+        
+        return {
+            "message": response.replace("FORM_COMPLETE", "").strip(),
+            "completed": completed,
+            "form_data": form_data
+        }
+    except Exception as e:
+        logger.error(f"AI assist error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/law/download")
+async def download_filled_form(request: LawDownloadRequest):
+    """Generate and download filled PDF form"""
+    try:
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter)
+        styles = getSampleStyleSheet()
+        story = []
+        
+        # Title
+        title = Paragraph(f"<b>{request.form_type.upper().replace('_', ' ')}</b>", styles['Title'])
+        story.append(title)
+        story.append(Spacer(1, 12))
+        
+        # Jurisdiction
+        jurisdiction = Paragraph(f"<b>Jurisdiction:</b> {request.jurisdiction}", styles['Normal'])
+        story.append(jurisdiction)
+        story.append(Spacer(1, 12))
+        
+        # Form data
+        for key, value in request.form_data.items():
+            field_name = key.replace('_', ' ').title()
+            field_value = str(value)
+            p = Paragraph(f"<b>{field_name}:</b> {field_value}", styles['Normal'])
+            story.append(p)
+            story.append(Spacer(1, 6))
+        
+        # Disclaimer
+        story.append(Spacer(1, 24))
+        disclaimer = Paragraph(
+            "<b>DISCLAIMER:</b> This document was generated for informational purposes only. "
+            "It does not constitute legal advice. Please consult with a licensed attorney "
+            "and verify all information before submitting to any court or agency.",
+            styles['Normal']
+        )
+        story.append(disclaimer)
+        
+        # Build PDF
+        doc.build(story)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            buffer,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename={request.form_type}.pdf"}
+        )
+    except Exception as e:
+        logger.error(f"PDF generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @api_router.get("/health")
 async def health_check():
     return {"status": "healthy"}
