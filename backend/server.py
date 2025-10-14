@@ -103,7 +103,31 @@ class Conversation(BaseModel):
     model: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+class ExportFormat(BaseModel):
+    format: str = "txt"  # txt or pdf
+    session_id: str
+
+class UserStats(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    total_messages: int = 0
+    total_images: int = 0
+    total_code_requests: int = 0
+    total_sessions: int = 0
+    last_activity: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 # ============= Helper Functions =============
+
+# Language names mapping
+LANGUAGE_NAMES = {
+    "en": "English",
+    "he": "Hebrew",
+    "es": "Spanish",
+    "zh": "Chinese",
+    "fr": "French"
+}
 
 def hash_password(password: str) -> str:
     """Hash a password using bcrypt"""
