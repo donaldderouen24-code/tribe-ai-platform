@@ -566,7 +566,13 @@ class TribeAITester:
                 "service": "modelscope"
             }
             
-            response = self.make_request("POST", "/studio/generate-video", data, headers={"Content-Type": "application/x-www-form-urlencoded"})
+            # Send as form data, not JSON
+            url = f"{BASE_URL}/studio/generate-video"
+            headers = {}
+            if self.auth_token:
+                headers["Authorization"] = f"Bearer {self.auth_token}"
+            
+            response = self.session.post(url, data=data, headers=headers)
             
             if response.status_code == 200:
                 result = response.json()
