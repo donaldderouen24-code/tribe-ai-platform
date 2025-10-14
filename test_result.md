@@ -343,16 +343,23 @@ metadata:
 
 test_plan:
   current_focus: 
-    - "Test Web Share API functionality on mobile devices"
-    - "Verify share buttons appear in all features (Tribe Studio, Tribe Office, Image Generator, Alpha Chat)"
-    - "Test canvas drawing share (PNG export)"
-    - "Test AI video sharing"
-    - "Test document sharing (Word, Excel, PowerPoint)"
-    - "Test image sharing from Image Generator"
-    - "Test chat conversation sharing"
-    - "Verify fallback to download on desktop browsers"
+    - "Comprehensive backend API testing - all endpoints"
+    - "Comprehensive frontend E2E testing - all features"
+    - "Test Alpha Chat Assistant with all models"
+    - "Test Image Generator"
+    - "Test Code Assistant"
+    - "Test Critical Thinking suite"
+    - "Test Alpha Voice"
+    - "Test Language Learning"
+    - "Test Tribe AI Music (all genres)"
+    - "Test Law Library (legal search, forms, PDF)"
+    - "Test Tribe Office (Word, Excel, PowerPoint creation and sharing)"
+    - "Test Tribe Studio (canvas drawing, AI animation, sharing)"
+    - "Test Web Share API functionality"
+    - "Test PWA features (offline, camera integration)"
+    - "Test authentication (login, guest mode)"
   stuck_tasks: []
-  test_all: false
+  test_all: true
   test_priority: "high_first"
   completed_tests:
     - "Music tab visibility and navigation - ✅ PASSED"
