@@ -555,6 +555,9 @@ async def generate_image(request: Request, image_request: ImageGenerateRequest):
         }
         await db.images.insert_one(image_doc)
         
+        # Update stats
+        await update_user_stats(user['id'], 'image')
+        
         return {
             'success': True,
             'images': image_base64_list,
