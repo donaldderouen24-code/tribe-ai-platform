@@ -93,6 +93,24 @@ class CodeAssistRequest(BaseModel):
     code_context: Optional[str] = None
     language: Optional[str] = "python"
 
+class CriticalThinkingRequest(BaseModel):
+    topic: str
+    context: Optional[str] = None
+    mode: str = "analyze"  # analyze, problem, decision, debate
+
+class ProblemAnalysisRequest(BaseModel):
+    problem: str
+    background: Optional[str] = None
+
+class DecisionRequest(BaseModel):
+    decision: str
+    options: List[str] = []
+    context: Optional[str] = None
+
+class DebateRequest(BaseModel):
+    statement: str
+    position: str = "against"  # against or for
+
 class Conversation(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
