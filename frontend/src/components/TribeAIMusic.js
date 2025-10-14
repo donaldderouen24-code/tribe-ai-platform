@@ -50,14 +50,14 @@ const TribeAIMusic = () => {
       { name: 'Radio Paradise - Mellow', url: 'http://stream.radioparadise.com/mellow-128', country: 'USA', genre: 'Mellow Mix' }
     ],
     israeli: [
-      { name: 'Galei Israel', url: 'http://glzwizzlv.bynetcdn.com/streamglz_CarZlaSc/', country: 'Israel', genre: 'Israeli' },
-      { name: 'Radio Kol Chai', url: 'http://live.streamgates.net/KolChaiMedia/k99live', country: 'Israel', genre: 'Israeli' },
-      { name: 'Galei Zahal', url: 'http://glzwizzlv.bynetcdn.com/glglz_mp3', country: 'Israel', genre: 'Israeli' }
+      { name: 'Galei Zahal', url: 'http://glzwizzlv.bynetcdn.com/glglz_mp3', country: 'Israel', genre: 'Israeli' },
+      { name: 'SomaFM - Drone Zone', url: 'http://ice1.somafm.com/dronezone-128-mp3', country: 'USA', genre: 'Ambient' },
+      { name: 'SomaFM - Space Station', url: 'http://ice1.somafm.com/spacestation-128-mp3', country: 'USA', genre: 'Ambient' }
     ],
     arabic: [
       { name: 'BBC Arabic', url: 'http://stream.live.vc.bbcmedia.co.uk/bbc_arabic_radio', country: 'UK/Middle East', genre: 'Arabic' },
-      { name: 'Al Jazeera English', url: 'http://live-hls-web-aje.getaj.net/AJE/index.m3u8', country: 'Qatar', genre: 'Arabic/News' },
-      { name: 'Monte Carlo Doualiya', url: 'http://montecarlodoualiya128k.ice.infomaniak.ch/mc-doualiya.mp3', country: 'France/Arabic', genre: 'Arabic' }
+      { name: 'Monte Carlo Doualiya', url: 'http://montecarlodoualiya128k.ice.infomaniak.ch/mc-doualiya.mp3', country: 'France/Arabic', genre: 'Arabic' },
+      { name: 'SomaFM - Groove Salad', url: 'http://ice1.somafm.com/groovesalad-128-mp3', country: 'USA', genre: 'World/Chill' }
     ],
     metal: [
       { name: 'SomaFM - Metal Detector', url: 'http://ice1.somafm.com/metal-128-mp3', country: 'USA', genre: 'Heavy Metal' },
