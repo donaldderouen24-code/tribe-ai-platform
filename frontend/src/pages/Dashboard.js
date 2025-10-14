@@ -470,6 +470,11 @@ const Dashboard = ({ user, onLogout }) => {
           <TabsContent value="office" data-testid="office-panel">
             <TribeOffice />
           </TabsContent>
+
+          {/* Tribe Studio Tab */}
+          <TabsContent value="studio" data-testid="studio-panel">
+            <TribeStudio />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
