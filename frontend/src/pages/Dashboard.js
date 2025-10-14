@@ -359,6 +359,11 @@ const Dashboard = ({ user, onLogout }) => {
             </Card>
           </TabsContent>
 
+          {/* Critical Thinking Tab */}
+          <TabsContent value="critical" data-testid="critical-panel">
+            <CriticalThinking />
+          </TabsContent>
+
           {/* Voice Tab (Placeholder) */}
           <TabsContent value="voice" data-testid="voice-panel">
             <Card className="bg-slate-900/50 border-slate-700/50 p-12 text-center">
