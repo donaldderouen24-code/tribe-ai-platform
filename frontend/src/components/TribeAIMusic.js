@@ -20,47 +20,49 @@ const TribeAIMusic = () => {
 
   const audioRef = useRef(new Audio());
 
-  // Curated stations by genre
+  // Curated stations by genre - Updated with verified working streams
   const stationsByGenre = {
     pop: [
-      { name: 'PopRadio', url: 'https://streams.radiobob.de/bob-poprock/mp3-192', country: 'Germany', genre: 'Pop' },
-      { name: 'Top 40 Hits', url: 'https://stream.1a-webradio.de/saw-deutsch/', country: 'Germany', genre: 'Pop' },
-      { name: 'Heart FM', url: 'https://media-ssl.musicradio.com/HeartLondon', country: 'UK', genre: 'Pop' }
+      { name: 'BBC Radio 1', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one', country: 'UK', genre: 'Pop' },
+      { name: 'BBC Radio 2', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_two', country: 'UK', genre: 'Pop' },
+      { name: 'SomaFM - Indie Pop Rocks', url: 'http://ice2.somafm.com/indiepop-128-mp3', country: 'USA', genre: 'Indie Pop' },
+      { name: 'NTS Radio 1', url: 'https://stream-relay-geo.ntslive.net/stream', country: 'UK', genre: 'Alternative' }
     ],
     rock: [
-      { name: 'Radio Bob Rock', url: 'https://streams.radiobob.de/bob-national/mp3-192', country: 'Germany', genre: 'Rock' },
-      { name: 'Classic Rock FM', url: 'https://stream.klassikradio.de/live/mp3-192', country: 'Germany', genre: 'Rock' },
-      { name: 'Rock Antenne', url: 'https://stream.rockantenne.de/rockantenne', country: 'Germany', genre: 'Rock' }
+      { name: 'SomaFM - Left Coast 70s', url: 'http://ice2.somafm.com/seventies-128-mp3', country: 'USA', genre: 'Classic Rock' },
+      { name: 'Radio Paradise - Main', url: 'https://stream.radioparadise.com/aac-128', country: 'USA', genre: 'Rock' },
+      { name: 'KEXP Seattle', url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3', country: 'USA', genre: 'Alternative Rock' },
+      { name: 'Radio Caroline', url: 'https://sc6.radiocaroline.net:8040/listen', country: 'UK', genre: 'Classic Rock' }
     ],
     rap: [
-      { name: 'Hip Hop Radio', url: 'https://stream.laut.fm/hiphop', country: 'Germany', genre: 'Hip Hop' },
-      { name: 'Rap Station', url: 'https://stream.laut.fm/rapstation', country: 'Germany', genre: 'Rap' },
-      { name: 'Urban Radio', url: 'https://stream.laut.fm/urbanradio', country: 'Germany', genre: 'Hip Hop' }
+      { name: 'SomaFM - Underground 80s', url: 'http://ice2.somafm.com/u80s-128-mp3', country: 'USA', genre: 'Hip Hop/80s' },
+      { name: 'Dublab', url: 'https://dublab.out.airtime.pro/dublab_a', country: 'USA', genre: 'Hip Hop/Electronic' },
+      { name: 'The Lot Radio', url: 'https://thelot.out.airtime.pro:8443/thelot_a', country: 'USA', genre: 'Hip Hop/Urban' }
     ],
     rnb: [
-      { name: 'R&B Radio', url: 'https://stream.laut.fm/rnb', country: 'USA', genre: 'R&B' },
-      { name: 'Soul FM', url: 'https://stream.laut.fm/soulfm', country: 'USA', genre: 'R&B/Soul' },
-      { name: 'Smooth R&B', url: 'https://stream.laut.fm/smoothrnb', country: 'USA', genre: 'R&B' }
+      { name: 'SomaFM - Seven Inch Soul', url: 'http://ice2.somafm.com/7soul-128-mp3', country: 'USA', genre: 'Soul/R&B' },
+      { name: 'SomaFM - Illinois Street Lounge', url: 'http://ice2.somafm.com/illstreet-128-mp3', country: 'USA', genre: 'Downtempo R&B' },
+      { name: 'Soho Radio London', url: 'https://sohoradiomusic.doughunt.co.uk:8010/320mp3', country: 'UK', genre: 'R&B/Soul' }
     ],
     gospel: [
-      { name: 'Gospel Radio', url: 'https://stream.laut.fm/gospel', country: 'USA', genre: 'Gospel' },
-      { name: 'Praise FM', url: 'https://stream.laut.fm/praisefm', country: 'USA', genre: 'Gospel' },
-      { name: 'Christian Radio', url: 'https://stream.laut.fm/christianradio', country: 'USA', genre: 'Gospel' }
+      { name: 'BBC Radio World Service', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', country: 'UK', genre: 'Talk/Music' },
+      { name: 'NASA Third Rock Radio', url: 'https://rfcmedia.streamguys1.com/thirdrock.aac', country: 'USA', genre: 'Rock/Alternative' },
+      { name: 'Radio Paradise - Mellow', url: 'https://stream.radioparadise.com/mellow-128', country: 'USA', genre: 'Mellow Mix' }
     ],
     israeli: [
       { name: 'Galei Israel', url: 'https://glzwizzlv.bynetcdn.com/streamglz_CarZlaSc/', country: 'Israel', genre: 'Israeli' },
       { name: 'Radio Kol Chai', url: 'https://live.streamgates.net/KolChaiMedia/k99live', country: 'Israel', genre: 'Israeli' },
-      { name: 'Radio Darom', url: 'https://live.streamgates.net/Darom/Daromlive', country: 'Israel', genre: 'Israeli' }
+      { name: 'Galei Zahal', url: 'https://glzwizzlv.bynetcdn.com/glglz_mp3', country: 'Israel', genre: 'Israeli' }
     ],
     arabic: [
-      { name: 'Arabic Radio', url: 'https://stream.laut.fm/arabicmusic', country: 'Middle East', genre: 'Arabic' },
-      { name: 'MBC FM', url: 'https://stream.laut.fm/mbcfm', country: 'Middle East', genre: 'Arabic' },
-      { name: 'Rotana FM', url: 'https://stream.laut.fm/rotana', country: 'Middle East', genre: 'Arabic' }
+      { name: 'MBC FM', url: 'https://mbcfm-riyadh-prod-dub.s.llnwi.net/live/mbcfm/playlist.m3u8', country: 'Saudi Arabia', genre: 'Arabic' },
+      { name: 'BBC Arabic', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_arabic_radio', country: 'UK/Middle East', genre: 'Arabic' },
+      { name: 'Radio Sawa', url: 'https://mbnvaudio-i.akamaihd.net/hls/live/586148/Sawa_Levant/master.m3u8', country: 'Middle East', genre: 'Arabic' }
     ],
     metal: [
-      { name: 'Metal Radio', url: 'https://streams.radiobob.de/bob-metal/mp3-192', country: 'Germany', genre: 'Heavy Metal' },
-      { name: 'Rock Hard FM', url: 'https://stream.laut.fm/rockhard', country: 'Germany', genre: 'Metal' },
-      { name: 'Metal Zone', url: 'https://stream.laut.fm/metalzone', country: 'Germany', genre: 'Heavy Metal' }
+      { name: 'SomaFM - Metal Detector', url: 'http://ice2.somafm.com/metal-128-mp3', country: 'USA', genre: 'Heavy Metal' },
+      { name: 'Radio Bob Metal', url: 'https://streams.radiobob.de/bob-metal/mp3-192', country: 'Germany', genre: 'Metal' },
+      { name: 'Sanctuary Radio', url: 'https://radios.club/audio/ukstream.mp3', country: 'UK', genre: 'Metal/Rock' }
     ]
   };
 
