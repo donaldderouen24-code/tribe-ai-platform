@@ -50,10 +50,10 @@ const LanguageLearning = () => {
   const synthRef = useRef(window.speechSynthesis);
 
   const languages = {
-    spanish: { name: 'Spanish', flag: '🇪🇸', code: 'es' },
-    french: { name: 'French', flag: '🇫🇷', code: 'fr' },
-    hebrew: { name: 'Hebrew', flag: '🇮🇱', code: 'he' },
-    english: { name: 'English', flag: '🇺🇸', code: 'en' }
+    spanish: { name: 'Spanish', flag: '🇪🇸', code: 'es', fullCode: 'es-ES' },
+    french: { name: 'French', flag: '🇫🇷', code: 'fr', fullCode: 'fr-FR' },
+    hebrew: { name: 'Hebrew', flag: '🇮🇱', code: 'he', fullCode: 'he-IL' },
+    english: { name: 'English', flag: '🇺🇸', code: 'en', fullCode: 'en-US' }
   };
 
   // Initialize Speech Recognition
@@ -62,50 +62,74 @@ const LanguageLearning = () => {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = false;
-      recognitionRef.current.interimResults = false;
+      recognitionRef.current.interimResults = true;
+      recognitionRef.current.maxAlternatives = 1;
+
+      recognitionRef.current.onstart = () => {
+        console.log('Speech recognition started');
+      };
 
       recognitionRef.current.onresult = (event) => {
-        const speechResult = event.results[0][0].transcript;
+        const last = event.results.length - 1;
+        const speechResult = event.results[last][0].transcript;
+        
+        console.log('Speech recognized:', speechResult);
         
         // Check if this is for conversation mode
         if (isConversationActive) {
-          setIsListeningConversation(false);
-          handleVoiceConversation(speechResult);
+          if (event.results[last].isFinal) {
+            setIsListeningConversation(false);
+            handleVoiceConversation(speechResult);
+          }
         } else {
-          setUserTranscript(speechResult);
-          setIsListening(false);
+          if (event.results[last].isFinal) {
+            setUserTranscript(speechResult);
+            setIsListening(false);
+          }
         }
       };
 
-      recognitionRef.current.onerror = () => {
+      recognitionRef.current.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
         setIsListening(false);
         setIsListeningConversation(false);
-        toast.error('Voice recognition error');
+        
+        if (event.error === 'not-allowed') {
+          toast.error('Microphone access denied. Please allow microphone access in your browser settings.');
+        } else if (event.error === 'no-speech') {
+          console.log('No speech detected, will retry...');
+          // Don't show error for no-speech, just retry
+          if (isConversationActive) {
+            setTimeout(() => startConversationListening(), 500);
+          }
+        } else {
+          toast.error(`Voice error: ${event.error}`);
+        }
       };
 
       recognitionRef.current.onend = () => {
+        console.log('Speech recognition ended');
         setIsListening(false);
-        if (isConversationActive && !isListeningConversation) {
-          // Auto re-enable listening in conversation mode
-          setTimeout(() => {
-            if (isConversationActive) {
-              startConversationListening();
-            }
-          }, 500);
-        }
+        setIsListeningConversation(false);
       };
+    } else {
+      toast.error('Speech recognition not supported in this browser. Please use Chrome, Edge, or Safari.');
     }
 
     return () => {
       if (recognitionRef.current) {
-        recognitionRef.current.stop();
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {
+          console.log('Recognition cleanup error:', e);
+        }
       }
       stopSpeaking();
       if (repeatIntervalRef.current) {
         clearTimeout(repeatIntervalRef.current);
       }
     };
-  }, [isConversationActive]);
+  }, []);
 
   const speakText = (text, lang) => {
     synthRef.current.cancel();
