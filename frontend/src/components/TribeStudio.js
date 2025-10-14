@@ -161,6 +161,19 @@ const TribeStudio = () => {
     toast.success('Artwork exported!');
   };
 
+  // Share canvas artwork
+  const handleShareCanvas = async () => {
+    const canvas = stageRef.current.toCanvas();
+    const fileName = `tribe-studio-${Date.now()}.png`;
+    
+    await shareCanvasImage(
+      canvas,
+      fileName,
+      'Tribe Studio Artwork',
+      exportCanvas // Fallback to download
+    );
+  };
+
   // AI Video Generation
   const generateVideo = async () => {
     if (!videoPrompt.trim() && !uploadedImage) {
