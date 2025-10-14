@@ -164,6 +164,10 @@ const Dashboard = ({ user, onLogout }) => {
               <Code className="w-4 h-4 mr-2" />
               Code Assistant
             </TabsTrigger>
+            <TabsTrigger value="critical" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-slate-950" data-testid="tab-critical">
+              <Brain className="w-4 h-4 mr-2" />
+              Critical Thinking
+            </TabsTrigger>
             <TabsTrigger value="voice" disabled className="opacity-50 cursor-not-allowed" data-testid="tab-voice">
               <Mic className="w-4 h-4 mr-2" />
               Voice (Soon)
