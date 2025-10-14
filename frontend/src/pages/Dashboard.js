@@ -166,10 +166,13 @@ const Dashboard = ({ user, onLogout }) => {
             <div className="w-10 h-10 bg-gradient-to-br from-cyan-400 to-teal-500 rounded-lg flex items-center justify-center">
               <Sparkles className="w-6 h-6 text-slate-950" />
             </div>
-            <span className="text-2xl font-bold" style={{ fontFamily: 'Orbitron, sans-serif' }}>
-              <span className="bg-gradient-to-r from-cyan-400 via-teal-400 to-cyan-500 bg-clip-text text-transparent">Tribe</span>
-              <span className="text-slate-200">AI</span>
-            </span>
+            <div>
+              <span className="text-2xl font-bold block" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+                <span className="bg-gradient-to-r from-cyan-400 via-teal-400 to-cyan-500 bg-clip-text text-transparent">Tribe</span>
+                <span className="text-slate-200">AI</span>
+              </span>
+              <span className="text-xs text-slate-400">Created by Donald DeRouen</span>
+            </div>
           </div>
           
           <div className="flex items-center gap-4">
