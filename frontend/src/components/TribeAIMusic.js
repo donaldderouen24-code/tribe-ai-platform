@@ -63,6 +63,30 @@ const TribeAIMusic = () => {
       { name: 'SomaFM - Metal Detector', url: 'http://ice2.somafm.com/metal-128-mp3', country: 'USA', genre: 'Heavy Metal' },
       { name: 'Radio Bob Metal', url: 'https://streams.radiobob.de/bob-metal/mp3-192', country: 'Germany', genre: 'Metal' },
       { name: 'Sanctuary Radio', url: 'https://radios.club/audio/ukstream.mp3', country: 'UK', genre: 'Metal/Rock' }
+    ],
+    news: [
+      { name: 'BBC World Service', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', country: 'UK', genre: 'News' },
+      { name: 'BBC Radio 4', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm', country: 'UK', genre: 'News/Talk' },
+      { name: 'NPR News (WYPR)', url: 'https://wtmd-ice.streamguys1.com/wypr-1-mp3', country: 'USA', genre: 'News/NPR' },
+      { name: 'BBC Radio 5 Live', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_five_live', country: 'UK', genre: 'News/Sports' }
+    ],
+    classical: [
+      { name: 'Vermont Public Classical', url: 'https://vprclassical.streamguys1.com/vprclassical128.mp3', country: 'USA', genre: 'Classical' },
+      { name: 'WRTI Classical', url: 'https://wrti-live.streamguys1.com/classical-mp3', country: 'USA', genre: 'Classical' },
+      { name: 'BBC Radio 3', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_three', country: 'UK', genre: 'Classical' },
+      { name: 'SomaFM - Drone Zone', url: 'http://ice2.somafm.com/dronezone-128-mp3', country: 'USA', genre: 'Ambient/Classical' }
+    ],
+    jazz: [
+      { name: 'WRTI Jazz', url: 'https://wrti-live.streamguys1.com/jazz-mp3', country: 'USA', genre: 'Jazz' },
+      { name: 'Vermont Public Jazz', url: 'https://vprjazz.streamguys1.com/vprjazz64.aac', country: 'USA', genre: 'Jazz' },
+      { name: 'SomaFM - Sonic Universe', url: 'http://ice2.somafm.com/sonicuniverse-128-mp3', country: 'USA', genre: 'Eclectic Jazz' },
+      { name: 'Radio Paradise - Eclectic', url: 'https://stream.radioparadise.com/eclectic-128', country: 'USA', genre: 'Eclectic/Jazz' }
+    ],
+    blues: [
+      { name: 'SomaFM - Boot Liquor', url: 'http://ice2.somafm.com/bootliquor-128-mp3', country: 'USA', genre: 'Americana/Blues' },
+      { name: 'SomaFM - Seven Inch Soul', url: 'http://ice2.somafm.com/7soul-128-mp3', country: 'USA', genre: 'Vintage Soul/Blues' },
+      { name: 'Radio Paradise - Rock Mix', url: 'https://stream.radioparadise.com/rock-128', country: 'USA', genre: 'Blues Rock' },
+      { name: 'BBC Radio 6 Music', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_6music', country: 'UK', genre: 'Alternative/Blues' }
     ]
   };
 
