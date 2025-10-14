@@ -1215,7 +1215,8 @@ Provide:
 
 Be informative but remind users this is general information and not legal advice."""
 
-        response = chat.send_user_message(prompt)
+        user_msg = UserMessage(text=prompt)
+        response = await chat.send_message(user_msg)
         
         # Parse response and extract resources
         resources = [
