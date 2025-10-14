@@ -363,6 +363,9 @@ const TribeAIMusic = () => {
           <TabsTrigger value="country" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-slate-950">
             Country
           </TabsTrigger>
+          <TabsTrigger value="oldies" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-slate-950">
+            Oldies
+          </TabsTrigger>
           <TabsTrigger value="search" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-slate-950">
             <Search className="w-4 h-4 mr-1" /> Search
           </TabsTrigger>
