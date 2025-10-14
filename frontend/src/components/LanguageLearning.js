@@ -214,18 +214,18 @@ const LanguageLearning = () => {
 
       setPracticeFeedback(response.data.feedback);
       
-      // Alpha speaks the feedback
+      // Alpha speaks the feedback first
       speakText(response.data.feedback, 'english');
       
       if (!userTranscript) {
-        // Also speak the phrase in target language
+        // Then repeat the phrase multiple times for practice
         setTimeout(() => {
-          speakText(practicePhrase, selectedLanguage);
-        }, 2000);
+          speakWithRepeat(practicePhrase, selectedLanguage, repeatCount);
+        }, 3000);
       }
       
       setUserTranscript('');
-      toast.success('Alpha is giving you feedback!');
+      toast.success('Alpha is teaching you!');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Practice failed');
     } finally {
