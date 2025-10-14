@@ -216,6 +216,36 @@ const TribeStudio = () => {
     }
   };
 
+  // Share generated video
+  const handleShareVideo = async () => {
+    if (!generatedVideo) return;
+    
+    try {
+      // Fetch the video as blob
+      const response = await fetch(generatedVideo);
+      const blob = await response.blob();
+      
+      const fileName = `tribe-studio-video-${Date.now()}.mp4`;
+      
+      await shareFile({
+        title: 'Tribe Studio AI Video',
+        text: `Check out my AI-generated video created with Tribe Studio! Prompt: ${videoPrompt}`,
+        file: blob,
+        fileName: fileName,
+        onFallback: () => {
+          // Fallback: download the video
+          const link = document.createElement('a');
+          link.href = generatedVideo;
+          link.download = fileName;
+          link.click();
+        }
+      });
+    } catch (error) {
+      console.error('Failed to share video:', error);
+      toast.error('Failed to share video');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
