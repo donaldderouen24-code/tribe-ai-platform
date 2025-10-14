@@ -229,7 +229,7 @@ const TribeAIMusic = () => {
             <span className="bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">Tribe AI</span>{' '}
             <span className="text-slate-200">Music</span>
           </h2>
-          <p className="text-slate-400 text-sm">Free radio stations from around the world</p>
+          <p className="text-slate-400 text-sm">Free music, news & radio from around the world</p>
         </div>
       </div>
 
