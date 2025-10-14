@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Fix non-working music stations in Tribe AI Music. Add new genres: World News, Classical, Jazz, Blues, Country, and Oldies radio stations. Enhance AI Chat with voice input, typing indicator, and rename to Alpha Chat Assistant. Create comprehensive Law Library with legal information, forms, AI-guided form filling, and PDF download. Build Tribe Office with all 3 integration options: Local document generation (Word, Excel, PowerPoint), Microsoft 365 integration, and Google Workspace integration. Create Tribe Studio with both professional and sketch-style canvas drawing, plus AI animation using free open-source models"
+user_problem_statement: "Fix non-working music stations in Tribe AI Music. Add new genres: World News, Classical, Jazz, Blues, Country, and Oldies radio stations. Enhance AI Chat with voice input, typing indicator, and rename to Alpha Chat Assistant. Create comprehensive Law Library with legal information, forms, AI-guided form filling, and PDF download. Build Tribe Office with all 3 integration options: Local document generation (Word, Excel, PowerPoint), Microsoft 365 integration, and Google Workspace integration. Create Tribe Studio with both professional and sketch-style canvas drawing, plus AI animation using free open-source models. Implement Web Share API for sharing user-generated content (drawings, documents, images, videos, conversations) on mobile devices."
 
 frontend:
   - task: "Create Tribe Studio with dual canvas modes and AI animation"
