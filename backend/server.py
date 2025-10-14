@@ -427,7 +427,7 @@ async def logout():
 
 @api_router.post("/chat")
 async def chat(request: Request, message: ChatMessage):
-    """Chat with AI models (GPT-5, Claude, Gemini)"""
+    """Chat with AI models (GPT-5, Claude, Gemini) with language translation"""
     user = await get_current_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -448,6 +448,8 @@ async def chat(request: Request, message: ChatMessage):
                 model=message.model,
                 messages=[]
             )
+            # Track new session
+            await update_user_stats(user['id'], 'session')
         
         # Initialize LLM Chat
         chat = LlmChat(
@@ -468,6 +470,10 @@ async def chat(request: Request, message: ChatMessage):
         user_msg = UserMessage(text=message.message)
         response_text = await chat.send_message(user_msg)
         
+        # Translate response if needed
+        if message.language and message.language != "en":
+            response_text = await translate_text(response_text, message.language)
+        
         # Update conversation
         if isinstance(conversation, Conversation):
             conversation.messages.append({'role': 'user', 'content': message.message})
@@ -481,11 +487,15 @@ async def chat(request: Request, message: ChatMessage):
                 upsert=True
             )
         
+        # Update stats
+        await update_user_stats(user['id'], 'message')
+        
         return {
             'success': True,
             'response': response_text,
             'session_id': session_id,
-            'model': message.model
+            'model': message.model,
+            'language': message.language
         }
         
     except Exception as e:
