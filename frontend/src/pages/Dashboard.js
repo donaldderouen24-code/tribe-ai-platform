@@ -328,38 +328,80 @@ const Dashboard = ({ user, onLogout }) => {
               </div>
               
               {/* Chat Input */}
-              <div className="flex gap-3">
-                <Textarea 
-                  placeholder="Type your message or use voice input..."
-                  value={chatMessage}
-                  onChange={(e) => setChatMessage(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSendMessage();
-                    }
-                  }}
-                  className="bg-slate-800 border-slate-600 text-slate-100 placeholder:text-slate-400 resize-none"
-                  rows={3}
-                  data-testid="chat-input"
-                />
-                <div className="flex flex-col gap-2">
-                  <Button 
-                    onClick={handleVoiceInput}
-                    disabled={isRecording || chatLoading}
-                    className={`${isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'} text-white border-0 h-auto px-6`}
-                    data-testid="voice-input-btn"
-                  >
-                    <Mic className={`w-5 h-5 ${isRecording ? 'animate-pulse' : ''}`} />
-                  </Button>
-                  <Button 
-                    onClick={handleSendMessage}
-                    disabled={chatLoading || !chatMessage.trim()}
-                    className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-slate-950 border-0 h-auto px-6"
-                    data-testid="send-message-btn"
-                  >
-                    <Send className="w-5 h-5" />
-                  </Button>
+              <div className="space-y-3">
+                {/* Image Preview */}
+                {chatImage && (
+                  <div className="relative inline-block">
+                    <img 
+                      src={URL.createObjectURL(chatImage)} 
+                      alt="Attached" 
+                      className="h-24 w-24 object-cover rounded-lg border-2 border-cyan-500"
+                    />
+                    <button
+                      onClick={removeChatImage}
+                      className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                    <p className="text-xs text-slate-400 mt-1">📸 Photo attached</p>
+                  </div>
+                )}
+                
+                {/* Input Area */}
+                <div className="flex gap-3">
+                  <Textarea 
+                    placeholder="Type your message, use voice input, or attach a photo..."
+                    value={chatMessage}
+                    onChange={(e) => setChatMessage(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSendMessage();
+                      }
+                    }}
+                    className="bg-slate-800 border-slate-600 text-slate-100 placeholder:text-slate-400 resize-none"
+                    rows={3}
+                    data-testid="chat-input"
+                  />
+                  <div className="flex flex-col gap-2">
+                    {/* Camera Button */}
+                    <label className="cursor-pointer">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={handleChatImageUpload}
+                        className="hidden"
+                      />
+                      <Button 
+                        type="button"
+                        disabled={chatLoading}
+                        className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white border-0 h-auto px-6 w-full"
+                      >
+                        <Camera className="w-5 h-5" />
+                      </Button>
+                    </label>
+                    
+                    {/* Voice Button */}
+                    <Button 
+                      onClick={handleVoiceInput}
+                      disabled={isRecording || chatLoading}
+                      className={`${isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'} text-white border-0 h-auto px-6`}
+                      data-testid="voice-input-btn"
+                    >
+                      <Mic className={`w-5 h-5 ${isRecording ? 'animate-pulse' : ''}`} />
+                    </Button>
+                    
+                    {/* Send Button */}
+                    <Button 
+                      onClick={handleSendMessage}
+                      disabled={chatLoading || (!chatMessage.trim() && !chatImage)}
+                      className="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-slate-950 border-0 h-auto px-6"
+                      data-testid="send-message-btn"
+                    >
+                      <Send className="w-5 h-5" />
+                    </Button>
+                  </div>
                 </div>
               </div>
             </Card>
