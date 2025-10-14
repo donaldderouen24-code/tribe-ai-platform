@@ -576,18 +576,25 @@ const TribeStudio = () => {
                     controls
                     className="w-full rounded-lg"
                   />
-                  <Button
-                    onClick={() => {
-                      const link = document.createElement('a');
-                      link.href = generatedVideo;
-                      link.download = 'tribe-studio-video.mp4';
-                      link.click();
-                    }}
-                    className="w-full mt-3 bg-green-500 hover:bg-green-600"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Download Video
-                  </Button>
+                  <div className="grid grid-cols-2 gap-3 mt-3">
+                    <ShareButton
+                      onClick={handleShareVideo}
+                      className="w-full bg-purple-500 hover:bg-purple-600 text-white border-0"
+                      label="Share Video"
+                    />
+                    <Button
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = generatedVideo;
+                        link.download = 'tribe-studio-video.mp4';
+                        link.click();
+                      }}
+                      className="w-full bg-green-500 hover:bg-green-600"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Download Video
+                    </Button>
+                  </div>
                 </Card>
               )}
             </div>
