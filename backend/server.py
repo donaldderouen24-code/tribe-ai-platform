@@ -1239,7 +1239,8 @@ async def ai_form_assist(request: LawAssistRequest):
     try:
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
-            session_id=str(uuid.uuid4())
+            session_id=str(uuid.uuid4()),
+            system_message="You are a legal form filling assistant."
         )
         chat.with_model("openai", "gpt-5")
         
