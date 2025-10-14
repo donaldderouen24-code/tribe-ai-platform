@@ -158,6 +158,56 @@ def verify_jwt_token(token: str) -> Optional[Dict[str, Any]]:
     except jwt.InvalidTokenError:
         return None
 
+async def translate_text(text: str, target_language: str) -> str:
+    """Translate text to target language using LLM"""
+    if target_language == "en":
+        return text  # No translation needed
+    
+    try:
+        language_name = LANGUAGE_NAMES.get(target_language, "English")
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=f"You are a professional translator. Translate the following text to {language_name}. Only provide the translation, no explanations."
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        user_msg = UserMessage(text=text)
+        translation = await chat.send_message(user_msg)
+        return translation
+    except Exception as e:
+        logger.error(f"Translation error: {e}")
+        return text  # Return original if translation fails
+
+async def update_user_stats(user_id: str, stat_type: str):
+    """Update user statistics"""
+    try:
+        stats = await db.user_stats.find_one({'user_id': user_id}, {'_id': 0})
+        
+        if not stats:
+            stats = UserStats(user_id=user_id).model_dump()
+            stats['last_activity'] = stats['last_activity'].isoformat()
+        
+        # Update the specific stat
+        if stat_type == 'message':
+            stats['total_messages'] = stats.get('total_messages', 0) + 1
+        elif stat_type == 'image':
+            stats['total_images'] = stats.get('total_images', 0) + 1
+        elif stat_type == 'code':
+            stats['total_code_requests'] = stats.get('total_code_requests', 0) + 1
+        elif stat_type == 'session':
+            stats['total_sessions'] = stats.get('total_sessions', 0) + 1
+        
+        stats['last_activity'] = datetime.now(timezone.utc).isoformat()
+        
+        await db.user_stats.replace_one(
+            {'user_id': user_id},
+            stats,
+            upsert=True
+        )
+    except Exception as e:
+        logger.error(f"Stats update error: {e}")
+
 async def get_current_user(request: Request) -> Optional[Dict[str, Any]]:
     """Get current user from JWT token (cookie or header)"""
     # Try cookie first
