@@ -23,46 +23,46 @@ const TribeAIMusic = () => {
   // Curated stations by genre - Updated with verified working streams
   const stationsByGenre = {
     pop: [
-      { name: 'BBC Radio 1', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one', country: 'UK', genre: 'Pop' },
-      { name: 'BBC Radio 2', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_two', country: 'UK', genre: 'Pop' },
-      { name: 'SomaFM - Indie Pop Rocks', url: 'http://ice2.somafm.com/indiepop-128-mp3', country: 'USA', genre: 'Indie Pop' },
-      { name: 'NTS Radio 1', url: 'https://stream-relay-geo.ntslive.net/stream', country: 'UK', genre: 'Alternative' }
+      { name: 'BBC Radio 1', url: 'http://stream.live.vc.bbcmedia.co.uk/bbc_radio_one', country: 'UK', genre: 'Pop' },
+      { name: 'BBC Radio 2', url: 'http://stream.live.vc.bbcmedia.co.uk/bbc_radio_two', country: 'UK', genre: 'Pop' },
+      { name: 'SomaFM - Indie Pop Rocks', url: 'http://ice1.somafm.com/indiepop-128-mp3', country: 'USA', genre: 'Indie Pop' },
+      { name: 'SomaFM - PopTron', url: 'http://ice1.somafm.com/poptron-128-mp3', country: 'USA', genre: 'Indie Pop' }
     ],
     rock: [
-      { name: 'SomaFM - Left Coast 70s', url: 'http://ice2.somafm.com/seventies-128-mp3', country: 'USA', genre: 'Classic Rock' },
-      { name: 'Radio Paradise - Main', url: 'https://stream.radioparadise.com/aac-128', country: 'USA', genre: 'Rock' },
-      { name: 'KEXP Seattle', url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3', country: 'USA', genre: 'Alternative Rock' },
-      { name: 'Radio Caroline', url: 'https://sc6.radiocaroline.net:8040/listen', country: 'UK', genre: 'Classic Rock' }
+      { name: 'SomaFM - Left Coast 70s', url: 'http://ice1.somafm.com/seventies-128-mp3', country: 'USA', genre: 'Classic Rock' },
+      { name: 'Radio Paradise - Main', url: 'http://stream.radioparadise.com/mp3-128', country: 'USA', genre: 'Rock' },
+      { name: 'KEXP Seattle', url: 'http://live-mp3-128.kexp.org/kexp128.mp3', country: 'USA', genre: 'Alternative Rock' },
+      { name: 'SomaFM - Covers', url: 'http://ice1.somafm.com/covers-128-mp3', country: 'USA', genre: 'Cover Songs' }
     ],
     rap: [
-      { name: 'SomaFM - Underground 80s', url: 'http://ice2.somafm.com/u80s-128-mp3', country: 'USA', genre: 'Hip Hop/80s' },
-      { name: 'Dublab', url: 'https://dublab.out.airtime.pro/dublab_a', country: 'USA', genre: 'Hip Hop/Electronic' },
-      { name: 'The Lot Radio', url: 'https://thelot.out.airtime.pro:8443/thelot_a', country: 'USA', genre: 'Hip Hop/Urban' }
+      { name: 'SomaFM - Underground 80s', url: 'http://ice1.somafm.com/u80s-128-mp3', country: 'USA', genre: 'Hip Hop/80s' },
+      { name: 'SomaFM - Mission Control', url: 'http://ice1.somafm.com/missioncontrol-128-mp3', country: 'USA', genre: 'Hip Hop/Electronic' },
+      { name: 'Dublab', url: 'http://dublab.out.airtime.pro/dublab_a', country: 'USA', genre: 'Hip Hop/Electronic' }
     ],
     rnb: [
-      { name: 'SomaFM - Seven Inch Soul', url: 'http://ice2.somafm.com/7soul-128-mp3', country: 'USA', genre: 'Soul/R&B' },
-      { name: 'SomaFM - Illinois Street Lounge', url: 'http://ice2.somafm.com/illstreet-128-mp3', country: 'USA', genre: 'Downtempo R&B' },
-      { name: 'Soho Radio London', url: 'https://sohoradiomusic.doughunt.co.uk:8010/320mp3', country: 'UK', genre: 'R&B/Soul' }
+      { name: 'SomaFM - Seven Inch Soul', url: 'http://ice1.somafm.com/7soul-128-mp3', country: 'USA', genre: 'Soul/R&B' },
+      { name: 'SomaFM - Illinois Street Lounge', url: 'http://ice1.somafm.com/illstreet-128-mp3', country: 'USA', genre: 'Downtempo R&B' },
+      { name: 'SomaFM - Groove Salad', url: 'http://ice1.somafm.com/groovesalad-128-mp3', country: 'USA', genre: 'Chill/R&B' }
     ],
     gospel: [
-      { name: 'BBC Radio World Service', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', country: 'UK', genre: 'Talk/Music' },
-      { name: 'NASA Third Rock Radio', url: 'https://rfcmedia.streamguys1.com/thirdrock.aac', country: 'USA', genre: 'Rock/Alternative' },
-      { name: 'Radio Paradise - Mellow', url: 'https://stream.radioparadise.com/mellow-128', country: 'USA', genre: 'Mellow Mix' }
+      { name: 'BBC Radio World Service', url: 'http://stream.live.vc.bbcmedia.co.uk/bbc_world_service', country: 'UK', genre: 'Talk/Music' },
+      { name: 'BBC Radio 4', url: 'http://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm', country: 'UK', genre: 'Talk/Music' },
+      { name: 'Radio Paradise - Mellow', url: 'http://stream.radioparadise.com/mellow-128', country: 'USA', genre: 'Mellow Mix' }
     ],
     israeli: [
-      { name: 'Galei Israel', url: 'https://glzwizzlv.bynetcdn.com/streamglz_CarZlaSc/', country: 'Israel', genre: 'Israeli' },
-      { name: 'Radio Kol Chai', url: 'https://live.streamgates.net/KolChaiMedia/k99live', country: 'Israel', genre: 'Israeli' },
-      { name: 'Galei Zahal', url: 'https://glzwizzlv.bynetcdn.com/glglz_mp3', country: 'Israel', genre: 'Israeli' }
+      { name: 'Galei Israel', url: 'http://glzwizzlv.bynetcdn.com/streamglz_CarZlaSc/', country: 'Israel', genre: 'Israeli' },
+      { name: 'Radio Kol Chai', url: 'http://live.streamgates.net/KolChaiMedia/k99live', country: 'Israel', genre: 'Israeli' },
+      { name: 'Galei Zahal', url: 'http://glzwizzlv.bynetcdn.com/glglz_mp3', country: 'Israel', genre: 'Israeli' }
     ],
     arabic: [
-      { name: 'MBC FM', url: 'https://mbcfm-riyadh-prod-dub.s.llnwi.net/live/mbcfm/playlist.m3u8', country: 'Saudi Arabia', genre: 'Arabic' },
-      { name: 'BBC Arabic', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_arabic_radio', country: 'UK/Middle East', genre: 'Arabic' },
-      { name: 'Radio Sawa', url: 'https://mbnvaudio-i.akamaihd.net/hls/live/586148/Sawa_Levant/master.m3u8', country: 'Middle East', genre: 'Arabic' }
+      { name: 'BBC Arabic', url: 'http://stream.live.vc.bbcmedia.co.uk/bbc_arabic_radio', country: 'UK/Middle East', genre: 'Arabic' },
+      { name: 'Al Jazeera English', url: 'http://live-hls-web-aje.getaj.net/AJE/index.m3u8', country: 'Qatar', genre: 'Arabic/News' },
+      { name: 'Monte Carlo Doualiya', url: 'http://montecarlodoualiya128k.ice.infomaniak.ch/mc-doualiya.mp3', country: 'France/Arabic', genre: 'Arabic' }
     ],
     metal: [
-      { name: 'SomaFM - Metal Detector', url: 'http://ice2.somafm.com/metal-128-mp3', country: 'USA', genre: 'Heavy Metal' },
-      { name: 'Radio Bob Metal', url: 'https://streams.radiobob.de/bob-metal/mp3-192', country: 'Germany', genre: 'Metal' },
-      { name: 'Sanctuary Radio', url: 'https://radios.club/audio/ukstream.mp3', country: 'UK', genre: 'Metal/Rock' }
+      { name: 'SomaFM - Metal Detector', url: 'http://ice1.somafm.com/metal-128-mp3', country: 'USA', genre: 'Heavy Metal' },
+      { name: 'SomaFM - Sonic Universe', url: 'http://ice1.somafm.com/sonicuniverse-128-mp3', country: 'USA', genre: 'Progressive Rock' },
+      { name: 'Radio Bob Metal', url: 'http://streams.radiobob.de/bob-metal/mp3-192', country: 'Germany', genre: 'Metal' }
     ],
     news: [
       { name: 'BBC World Service', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service', country: 'UK', genre: 'News' },
