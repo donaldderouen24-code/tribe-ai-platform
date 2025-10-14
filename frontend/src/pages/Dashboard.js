@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { MessageSquare, Image, Code, Mic, LogOut, Sparkles, Send, Loader2, Brain, Globe, Music, Scale, FileText, Palette, Upload, Camera, X } from 'lucide-react';
@@ -10,14 +10,26 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
 import ShareButton from '../components/ShareButton';
 import { shareBase64Image, shareText, downloadFile } from '../utils/shareUtils';
-import CriticalThinking from '../components/CriticalThinking';
-import AlphaVoice from '../components/AlphaVoice';
-import LanguageLearning from '../components/LanguageLearning';
-import TribeAIMusic from '../components/TribeAIMusic';
-import LawLibrary from '../components/LawLibrary';
-import TribeOffice from '../components/TribeOffice';
-import TribeStudio from '../components/TribeStudio';
 import { OfflineIndicator } from '../hooks/useOnlineStatus';
+
+// Lazy load heavy components for better performance
+const CriticalThinking = lazy(() => import('../components/CriticalThinking'));
+const AlphaVoice = lazy(() => import('../components/AlphaVoice'));
+const LanguageLearning = lazy(() => import('../components/LanguageLearning'));
+const TribeAIMusic = lazy(() => import('../components/TribeAIMusic'));
+const LawLibrary = lazy(() => import('../components/LawLibrary'));
+const TribeOffice = lazy(() => import('../components/TribeOffice'));
+const TribeStudio = lazy(() => import('../components/TribeStudio'));
+
+// Loading component for lazy-loaded tabs
+const TabLoader = () => (
+  <div className="flex items-center justify-center h-96">
+    <div className="text-center">
+      <Loader2 className="w-12 h-12 animate-spin text-cyan-400 mx-auto mb-4" />
+      <p className="text-slate-400">Loading...</p>
+    </div>
+  </div>
+);
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
