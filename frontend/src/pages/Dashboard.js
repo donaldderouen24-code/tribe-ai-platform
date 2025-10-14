@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { MessageSquare, Image, Code, Mic, LogOut, Sparkles, Send, Loader2 } from 'lucide-react';
+import { MessageSquare, Image, Code, Mic, LogOut, Sparkles, Send, Loader2, Brain } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
+import CriticalThinking from '../components/CriticalThinking';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
