@@ -15,6 +15,7 @@ import TribeAIMusic from '../components/TribeAIMusic';
 import LawLibrary from '../components/LawLibrary';
 import TribeOffice from '../components/TribeOffice';
 import TribeStudio from '../components/TribeStudio';
+import { OfflineIndicator } from '../hooks/useOnlineStatus';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
