@@ -159,7 +159,7 @@ const TribeOffice = () => {
   };
 
   // Create Excel Spreadsheet
-  const createExcelSpreadsheet = async () => {
+  const createExcelSpreadsheet = async (shouldShare = false) => {
     if (!excelFilename.trim()) {
       toast.error('Please enter a filename');
       return;
@@ -178,13 +178,22 @@ const TribeOffice = () => {
         { responseType: 'blob' }
       );
 
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${excelFilename}.xlsx`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const fileName = `${excelFilename}.xlsx`;
+      const blob = new Blob([response.data]);
+
+      if (shouldShare) {
+        // Share the spreadsheet
+        await shareFile({
+          title: excelFilename,
+          text: `Check out my spreadsheet created with Tribe Office!`,
+          file: blob,
+          fileName: fileName,
+          onFallback: () => downloadFile(blob, fileName)
+        });
+      } else {
+        // Download the spreadsheet
+        downloadFile(blob, fileName);
+      }
 
       toast.success('Excel spreadsheet created successfully!');
     } catch (error) {
