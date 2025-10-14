@@ -620,20 +620,28 @@ const TribeOffice = () => {
                   </Button>
                 </div>
 
-                <Button
-                  onClick={createPowerPointPresentation}
-                  disabled={loading}
-                  className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
-                >
-                  {loading ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : (
-                    <>
-                      <Download className="w-5 h-5 mr-2" />
-                      Create & Download PowerPoint
-                    </>
-                  )}
-                </Button>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    onClick={() => createPowerPointPresentation(false)}
+                    disabled={loading}
+                    className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white"
+                  >
+                    {loading ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <>
+                        <Download className="w-5 h-5 mr-2" />
+                        Download
+                      </>
+                    )}
+                  </Button>
+                  <ShareButton
+                    onClick={() => createPowerPointPresentation(true)}
+                    disabled={loading}
+                    className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white border-0"
+                    label="Share"
+                  />
+                </div>
               </div>
             </Card>
           </TabsContent>
