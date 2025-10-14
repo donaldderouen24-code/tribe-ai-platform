@@ -535,7 +535,12 @@ const Dashboard = ({ user, onLogout }) => {
                     <img 
                       src={`data:image/png;base64,${item.image}`}
                       alt={item.prompt}
-                      className="w-full rounded-lg"
+                      className="w-full rounded-lg mb-3"
+                    />
+                    <ShareButton
+                      onClick={() => handleShareImage(item)}
+                      className="w-full bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-slate-950 border-0"
+                      label="Share Image"
                     />
                   </div>
                 ))}
