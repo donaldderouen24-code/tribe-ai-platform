@@ -235,6 +235,10 @@ const Dashboard = ({ user, onLogout }) => {
               <FileText className="w-4 h-4 mr-2" />
               Tribe Office
             </TabsTrigger>
+            <TabsTrigger value="studio" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-slate-950" data-testid="tab-studio">
+              <Palette className="w-4 h-4 mr-2" />
+              Tribe Studio
+            </TabsTrigger>
           </TabsList>
 
           {/* Chat Tab */}
