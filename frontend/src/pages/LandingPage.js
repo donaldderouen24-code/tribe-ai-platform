@@ -313,14 +313,32 @@ const LandingPage = ({ setUser }) => {
               </Button>
             </form>
 
-            <div className="mt-6 text-center">
+            <div className="mt-6 text-center space-y-3">
               <button 
                 onClick={() => setIsLogin(!isLogin)}
-                className="text-cyan-400 hover:text-cyan-300 text-sm"
+                className="text-cyan-400 hover:text-cyan-300 text-sm block w-full"
                 data-testid="toggle-auth-mode"
               >
                 {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
               </button>
+              
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-700"></div>
+                </div>
+                <div className="relative flex justify-center text-xs">
+                  <span className="px-2 bg-slate-900 text-slate-500">or</span>
+                </div>
+              </div>
+
+              <Button
+                onClick={handleGuestMode}
+                variant="outline"
+                className="w-full border-slate-600 text-slate-300 hover:text-slate-100 hover:bg-slate-800"
+                data-testid="guest-mode-modal-btn"
+              >
+                Continue as Guest (No Login Required)
+              </Button>
             </div>
           </Card>
         </div>
