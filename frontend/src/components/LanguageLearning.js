@@ -79,7 +79,10 @@ const LanguageLearning = () => {
       if (recognitionRef.current) {
         recognitionRef.current.stop();
       }
-      synthRef.current.cancel();
+      stopSpeaking();
+      if (repeatIntervalRef.current) {
+        clearTimeout(repeatIntervalRef.current);
+      }
     };
   }, []);
 
@@ -89,6 +92,79 @@ const LanguageLearning = () => {
     utterance.lang = languages[lang]?.code || 'en-US';
     utterance.rate = 0.9;
     synthRef.current.speak(utterance);
+  };
+
+  const speakWithRepeat = (text, lang, times = repeatCount) => {
+    stopSpeaking(); // Stop any ongoing speech
+    setIsSpeaking(true);
+    setIsPaused(false);
+    setCurrentRepeat(1);
+
+    const speakOnce = (iteration) => {
+      if (iteration > times) {
+        setIsSpeaking(false);
+        setCurrentRepeat(0);
+        return;
+      }
+
+      setCurrentRepeat(iteration);
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = languages[lang]?.code || 'en-US';
+      utterance.rate = 0.85; // Slightly slower for learning
+      utterance.pitch = 1;
+      
+      utterance.onend = () => {
+        if (iteration < times) {
+          // Pause between repetitions
+          repeatIntervalRef.current = setTimeout(() => {
+            speakOnce(iteration + 1);
+          }, repeatDelay * 1000);
+        } else {
+          setIsSpeaking(false);
+          setCurrentRepeat(0);
+          toast.success('Practice complete!');
+        }
+      };
+
+      utterance.onerror = () => {
+        setIsSpeaking(false);
+        setCurrentRepeat(0);
+        toast.error('Speech error occurred');
+      };
+
+      setCurrentUtterance(utterance);
+      synthRef.current.speak(utterance);
+    };
+
+    speakOnce(1);
+  };
+
+  const pauseSpeaking = () => {
+    if (synthRef.current.speaking && !synthRef.current.paused) {
+      synthRef.current.pause();
+      setIsPaused(true);
+      if (repeatIntervalRef.current) {
+        clearTimeout(repeatIntervalRef.current);
+      }
+    }
+  };
+
+  const resumeSpeaking = () => {
+    if (synthRef.current.paused) {
+      synthRef.current.resume();
+      setIsPaused(false);
+    }
+  };
+
+  const stopSpeaking = () => {
+    synthRef.current.cancel();
+    setIsSpeaking(false);
+    setIsPaused(false);
+    setCurrentRepeat(0);
+    if (repeatIntervalRef.current) {
+      clearTimeout(repeatIntervalRef.current);
+      repeatIntervalRef.current = null;
+    }
   };
 
   const startListening = (lang) => {
