@@ -102,9 +102,21 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Fix non-working music stations in Tribe AI Music - replace with verified working radio streams. Add new genres: World News, Classical, Jazz, and Blues radio stations"
+user_problem_statement: "Fix non-working music stations in Tribe AI Music - replace with verified working radio streams. Add new genres: World News, Classical, Jazz, Blues, and Country radio stations"
 
 frontend:
+  - task: "Add Country genre and fix station URLs"
+    implemented: true
+    working: "NA"  # Needs testing
+    file: "/app/frontend/src/components/TribeAIMusic.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "User reported stations still not working. Major overhaul: Changed ALL URLs from HTTPS to HTTP where needed for better compatibility. Changed all SomaFM URLs from ice2 to ice1 servers (more reliable). Added Country genre with 4 stations (SomaFM Boot Liquor, KEXP, Radio Paradise, SomaFM Folk Forward). Updated Blues stations with better alternatives. Replaced problematic streams across all genres with more reliable alternatives. Used simpler stream formats (MP3 instead of AAC/M3U8 where possible) for better browser compatibility."
+
   - task: "Add News, Classical, Jazz, and Blues genres to TribeAIMusic"
     implemented: true
     working: "NA"  # Needs testing
@@ -116,6 +128,9 @@ frontend:
       - working: "NA"
         agent: "main"
         comment: "Added 4 new genres with verified working streams: News (BBC World Service, BBC Radio 4, NPR WYPR, BBC Radio 5), Classical (Vermont Public, WRTI, BBC Radio 3, SomaFM Drone Zone), Jazz (WRTI Jazz, Vermont Jazz, SomaFM Sonic Universe, Radio Paradise Eclectic), Blues (SomaFM Boot Liquor, SomaFM Seven Inch Soul, Radio Paradise Rock Mix, BBC Radio 6). Updated UI with new tabs and descriptions."
+      - working: "NA"
+        agent: "main"
+        comment: "Updated all stream URLs to HTTP for better compatibility. Changed to more reliable stream sources and simpler formats."
 
   - task: "Update TribeAIMusic with working radio streams"
     implemented: true
