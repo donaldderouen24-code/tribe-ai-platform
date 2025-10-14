@@ -363,12 +363,17 @@ test_plan:
     - "Search tab accessibility - ✅ PASSED"
     - "Favorites tab functionality - ✅ PASSED"
   pending_tests:
-    - "Test NEW Oldies genre (70s, 80s classics)"
-    - "Verify simplified station lineup works better"
-    - "Test SomaFM ice1 server reliability"
-    - "Test BBC Radio streams"
-    - "Test Radio Paradise streams"
-    - "Overall reliability verification"
+    - "Test Web Share API on mobile (Android/iOS browsers)"
+    - "Test canvas drawing share in Tribe Studio"
+    - "Test AI video sharing in Tribe Studio"
+    - "Test Word document sharing in Tribe Office"
+    - "Test Excel spreadsheet sharing in Tribe Office"
+    - "Test PowerPoint presentation sharing in Tribe Office"
+    - "Test AI-generated image sharing in Image Generator"
+    - "Test chat conversation sharing in Alpha Chat"
+    - "Verify share button UI (Share icon on mobile, Download icon on desktop)"
+    - "Test fallback behavior when Web Share API not supported"
+    - "Verify all file types (PNG, MP4, DOCX, XLSX, PPTX) can be shared"
 
 agent_communication:
   - agent: "main"
