@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { MessageSquare, Image, Code, Mic, LogOut, Sparkles, Send, Loader2, Brain, Globe, Music, Scale, FileText, Palette } from 'lucide-react';
+import { MessageSquare, Image, Code, Mic, LogOut, Sparkles, Send, Loader2, Brain, Globe, Music, Scale, FileText, Palette, Upload } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Textarea } from '../components/ui/textarea';
