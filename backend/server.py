@@ -1514,6 +1514,70 @@ async def get_integration_status():
         }
     }
 
+# ===== Tribe Studio Endpoints =====
+class VideoGenerationRequest(BaseModel):
+    prompt: str
+    style: str
+    service: str
+
+@api_router.post("/studio/generate-video")
+async def generate_ai_video(
+    prompt: str = Form(...),
+    style: str = Form(...),
+    service: str = Form(...),
+    image: UploadFile = File(None)
+):
+    """Generate AI video using free open-source models"""
+    try:
+        chat = LlmChat(api_key=EMERGENT_LLM_KEY, model="gpt-5")
+        
+        # Enhance the prompt based on style
+        style_prompts = {
+            "realistic": "photorealistic, highly detailed, 4k quality",
+            "cartoon": "cartoon style, vibrant colors, animated",
+            "anime": "anime style, japanese animation, detailed",
+            "cinematic": "cinematic, dramatic lighting, film quality",
+            "sketch": "hand-drawn sketch, artistic, pencil drawing style"
+        }
+        
+        enhanced_prompt = f"{prompt}, {style_prompts.get(style, '')}"
+        
+        # Note: In production, this would call actual AI video generation APIs
+        # For now, we'll return a simulated response with information
+        
+        service_info = {
+            "modelscope": {
+                "name": "ModelScope (HuggingFace)",
+                "description": "Open-source text-to-video diffusion model",
+                "api_endpoint": "https://huggingface.co/spaces/modelscope/text-to-video-synthesis"
+            },
+            "hunyuan": {
+                "name": "HunyuanVideo (Tencent)",
+                "description": "13B parameter open-source video generation",
+                "api_endpoint": "https://github.com/Tencent/HunyuanVideo"
+            },
+            "mochi": {
+                "name": "Mochi (Genmo)",
+                "description": "10B parameter text-to-video model",
+                "api_endpoint": "https://modal.com/genmo/mochi"
+            }
+        }
+        
+        # Return information about the service
+        # In production, integrate with actual APIs
+        return {
+            "status": "info",
+            "message": f"Video generation with {service_info[service]['name']} would be initiated here",
+            "prompt": enhanced_prompt,
+            "service": service_info[service],
+            "video_url": None,  # Would contain actual video URL from API
+            "note": "To enable actual video generation, integrate with the API endpoints provided. Free tier available on HuggingFace Spaces."
+        }
+        
+    except Exception as e:
+        logger.error(f"Video generation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @api_router.get("/health")
 async def health_check():
     return {"status": "healthy"}
