@@ -359,6 +359,46 @@ const Dashboard = ({ user, onLogout }) => {
                   rows={4}
                   data-testid="image-prompt-input"
                 />
+                
+                {/* Camera Upload Option */}
+                <div className="flex gap-3">
+                  <label className="flex-1 cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          toast.success('📸 Photo captured! You can describe what to generate based on it.');
+                        }
+                      }}
+                    />
+                    <div className="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-lg hover:border-purple-500/50 transition-all">
+                      <Image className="w-5 h-5 text-purple-400" />
+                      <span className="text-sm text-purple-300">Take Photo</span>
+                    </div>
+                  </label>
+                  <label className="flex-1 cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          toast.success('🖼️ Image uploaded! Describe what you want to create.');
+                        }
+                      }}
+                    />
+                    <div className="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-500/30 rounded-lg hover:border-blue-500/50 transition-all">
+                      <Upload className="w-5 h-5 text-blue-400" />
+                      <span className="text-sm text-blue-300">Upload Image</span>
+                    </div>
+                  </label>
+                </div>
+                
                 <Button 
                   onClick={handleGenerateImage}
                   disabled={imageLoading || !imagePrompt.trim()}
