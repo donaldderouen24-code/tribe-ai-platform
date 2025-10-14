@@ -265,7 +265,8 @@ const LanguageLearning = () => {
     try {
       const response = await axios.post(`${API}/language-learning/conversation`, {
         message: userMessage,
-        language: languages[selectedLanguage].code
+        language: languages[selectedLanguage].code,
+        session_id: conversationSessionId
       });
 
       const alphaResponse = response.data.response;
@@ -278,6 +279,106 @@ const LanguageLearning = () => {
     } finally {
       setConversationLoading(false);
     }
+  };
+
+  const startConversationListening = () => {
+    if (recognitionRef.current && !isListeningConversation) {
+      recognitionRef.current.lang = languages[selectedLanguage]?.code + '-' + languages[selectedLanguage]?.code.toUpperCase();
+      setIsListeningConversation(true);
+      try {
+        recognitionRef.current.start();
+      } catch (error) {
+        console.error('Recognition start error:', error);
+        setIsListeningConversation(false);
+      }
+    }
+  };
+
+  const handleVoiceConversation = async (spokenText) => {
+    if (!spokenText.trim()) return;
+
+    // Add user message
+    setConversationMessages(prev => [...prev, { role: 'user', content: spokenText }]);
+    setConversationLoading(true);
+
+    try {
+      const response = await axios.post(`${API}/language-learning/conversation`, {
+        message: spokenText,
+        language: languages[selectedLanguage].code,
+        session_id: conversationSessionId
+      });
+
+      const alphaResponse = response.data.response;
+      setConversationMessages(prev => [...prev, { role: 'assistant', content: alphaResponse }]);
+      
+      // Alpha speaks the response in target language
+      const utterance = new SpeechSynthesisUtterance(alphaResponse);
+      utterance.lang = languages[selectedLanguage]?.code || 'en-US';
+      utterance.rate = 0.9;
+      
+      utterance.onend = () => {
+        setConversationLoading(false);
+        // Continue listening if conversation is still active
+        if (isConversationActive) {
+          setTimeout(() => {
+            startConversationListening();
+          }, 500);
+        }
+      };
+
+      utterance.onerror = () => {
+        setConversationLoading(false);
+        toast.error('Speech synthesis error');
+      };
+
+      synthRef.current.speak(utterance);
+      
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Conversation failed');
+      setConversationLoading(false);
+    }
+  };
+
+  const startVoiceConversation = () => {
+    setIsConversationActive(true);
+    setConversationSessionId(Date.now().toString());
+    setConversationMessages([]);
+    toast.success(`Voice conversation started! Speak in ${languages[selectedLanguage].name}`);
+    
+    // Start with Alpha greeting
+    const greeting = selectedLanguage === 'spanish' ? '¡Hola! ¿Cómo estás?' :
+                     selectedLanguage === 'french' ? 'Bonjour! Comment allez-vous?' :
+                     selectedLanguage === 'hebrew' ? 'שלום! מה שלומך?' :
+                     'Hello! How are you?';
+    
+    setConversationMessages([{ role: 'assistant', content: greeting }]);
+    
+    const utterance = new SpeechSynthesisUtterance(greeting);
+    utterance.lang = languages[selectedLanguage]?.code || 'en-US';
+    utterance.rate = 0.9;
+    
+    utterance.onend = () => {
+      // Start listening after greeting
+      setTimeout(() => {
+        startConversationListening();
+      }, 500);
+    };
+    
+    synthRef.current.speak(utterance);
+  };
+
+  const stopVoiceConversation = () => {
+    setIsConversationActive(false);
+    setIsListeningConversation(false);
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch (error) {
+        console.error('Stop recognition error:', error);
+      }
+    }
+    synthRef.current.cancel();
+    toast.info('Voice conversation ended');
   };
 
   return (
