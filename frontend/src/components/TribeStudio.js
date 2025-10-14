@@ -353,7 +353,7 @@ const TribeStudio = () => {
 
           {/* Canvas Area */}
           <Card className="bg-slate-900/50 border-slate-700/50 p-4">
-            <div className="relative rounded-lg overflow-hidden" style={{ backgroundColor: '#FFFFFF' }}>
+            <div style={{ backgroundColor: '#FFFFFF', borderRadius: '8px', overflow: 'hidden' }}>
               <Stage
                 width={window.innerWidth > 1200 ? 1100 : 800}
                 height={600}
