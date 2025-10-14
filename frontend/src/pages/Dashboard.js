@@ -201,48 +201,56 @@ const Dashboard = ({ user, onLogout }) => {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-6 py-8" data-testid="dashboard-container">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 mb-8">
-            <TabsTrigger value="chat" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-chat">
-              <MessageSquare className="w-4 h-4 mr-2" />
-              AI Chat
-            </TabsTrigger>
-            <TabsTrigger value="image" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-image">
-              <Image className="w-4 h-4 mr-2" />
-              Image Generator
-            </TabsTrigger>
-            <TabsTrigger value="code" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-code">
-              <Code className="w-4 h-4 mr-2" />
-              Code Assistant
-            </TabsTrigger>
-            <TabsTrigger value="critical" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-slate-950" data-testid="tab-critical">
-              <Brain className="w-4 h-4 mr-2" />
-              Critical Thinking
-            </TabsTrigger>
-            <TabsTrigger value="voice" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-500 data-[state=active]:to-cyan-500 data-[state=active]:text-slate-950" data-testid="tab-voice">
-              <Mic className="w-4 h-4 mr-2" />
-              Alpha Voice
-            </TabsTrigger>
-            <TabsTrigger value="language" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-language">
-              <Globe className="w-4 h-4 mr-2" />
-              Learn Languages
-            </TabsTrigger>
-            <TabsTrigger value="music" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-slate-950" data-testid="tab-music">
-              <Music className="w-4 h-4 mr-2" />
-              Tribe AI Music
-            </TabsTrigger>
-            <TabsTrigger value="law" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-slate-950" data-testid="tab-law">
-              <Scale className="w-4 h-4 mr-2" />
-              Law Library
-            </TabsTrigger>
-            <TabsTrigger value="office" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-slate-950" data-testid="tab-office">
-              <FileText className="w-4 h-4 mr-2" />
-              Tribe Office
-            </TabsTrigger>
-            <TabsTrigger value="studio" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-slate-950" data-testid="tab-studio">
-              <Palette className="w-4 h-4 mr-2" />
-              Tribe Studio
-            </TabsTrigger>
-          </TabsList>
+          {/* Two-Row Tab Layout */}
+          <div className="bg-slate-800/50 border border-slate-700/50 rounded-lg p-3 mb-8 space-y-2">
+            {/* First Row */}
+            <div className="flex flex-wrap gap-2">
+              <TabsTrigger value="chat" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-chat">
+                <MessageSquare className="w-4 h-4 mr-2" />
+                Alpha Chat
+              </TabsTrigger>
+              <TabsTrigger value="image" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-image">
+                <Image className="w-4 h-4 mr-2" />
+                Image Generator
+              </TabsTrigger>
+              <TabsTrigger value="code" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-code">
+                <Code className="w-4 h-4 mr-2" />
+                Code Assistant
+              </TabsTrigger>
+              <TabsTrigger value="critical" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-slate-950" data-testid="tab-critical">
+                <Brain className="w-4 h-4 mr-2" />
+                Critical Thinking
+              </TabsTrigger>
+              <TabsTrigger value="voice" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-500 data-[state=active]:to-cyan-500 data-[state=active]:text-slate-950" data-testid="tab-voice">
+                <Mic className="w-4 h-4 mr-2" />
+                Alpha Voice
+              </TabsTrigger>
+            </div>
+            
+            {/* Second Row */}
+            <div className="flex flex-wrap gap-2">
+              <TabsTrigger value="language" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-language">
+                <Globe className="w-4 h-4 mr-2" />
+                Learn Languages
+              </TabsTrigger>
+              <TabsTrigger value="music" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-slate-950" data-testid="tab-music">
+                <Music className="w-4 h-4 mr-2" />
+                Tribe AI Music
+              </TabsTrigger>
+              <TabsTrigger value="law" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-slate-950" data-testid="tab-law">
+                <Scale className="w-4 h-4 mr-2" />
+                Law Library
+              </TabsTrigger>
+              <TabsTrigger value="office" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-slate-950" data-testid="tab-office">
+                <FileText className="w-4 h-4 mr-2" />
+                Tribe Office
+              </TabsTrigger>
+              <TabsTrigger value="studio" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-slate-950" data-testid="tab-studio">
+                <Palette className="w-4 h-4 mr-2" />
+                Tribe Studio
+              </TabsTrigger>
+            </div>
+          </div>
 
           {/* Chat Tab */}
           <TabsContent value="chat" className="space-y-6" data-testid="chat-panel">
