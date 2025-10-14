@@ -179,6 +179,10 @@ const Dashboard = ({ user, onLogout }) => {
               <Globe className="w-4 h-4 mr-2" />
               Learn Languages
             </TabsTrigger>
+            <TabsTrigger value="music" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-slate-950" data-testid="tab-music">
+              <Music className="w-4 h-4 mr-2" />
+              Tribe AI Music
+            </TabsTrigger>
           </TabsList>
 
           {/* Chat Tab */}
