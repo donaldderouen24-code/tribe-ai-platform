@@ -195,12 +195,12 @@ backend:
 
 metadata:
   created_by: "main_agent"
-  version: "1.2"
-  test_sequence: 3
+  version: "1.3"
+  test_sequence: 4
   run_ui: true
 
 test_plan:
-  current_focus: ["Test updated radio stations for playback reliability", "Test new genres: News, Classical, Jazz, Blues"]
+  current_focus: ["Test updated radio stations with HTTP URLs", "Test new Country genre", "Verify all station playback"]
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -208,18 +208,18 @@ test_plan:
     - "Music tab visibility and navigation - ✅ PASSED"
     - "TribeAIMusic component rendering - ✅ PASSED"
     - "UI elements display (header, Now Playing, controls) - ✅ PASSED"
-    - "Genre tabs functionality (all 10 tabs present) - ✅ PASSED (NOW 12 GENRE TABS + 2 UTILITY TABS)"
-    - "Radio stations display in genres - ✅ PASSED"
+    - "Genre tabs functionality (NOW 13 GENRE TABS + 2 UTILITY TABS)"
     - "Volume controls (slider, mute button) - ✅ PASSED"
     - "Search tab accessibility - ✅ PASSED"
     - "Favorites tab functionality - ✅ PASSED"
   pending_tests:
-    - "Test actual radio playback for each original genre"
-    - "Test NEW genres: World News, Classical, Jazz, Blues"
-    - "Verify BBC Radio streams work (News, Classical)"
-    - "Verify SomaFM streams work (all genres)"
-    - "Verify NPR/WRTI streams work (News, Classical, Jazz)"
-    - "Verify other updated station URLs work"
+    - "Test NEW Country genre stations"
+    - "Test all updated HTTP stream URLs"
+    - "Verify SomaFM ice1 servers work better than ice2"
+    - "Verify BBC Radio HTTP streams work"
+    - "Verify Radio Paradise HTTP streams work"
+    - "Test updated Blues stations"
+    - "Overall reliability improvement verification"
 
 agent_communication:
   - agent: "main"
@@ -230,3 +230,5 @@ agent_communication:
     message: "User reported many stations not working. Updated all station URLs with verified working streams from trusted sources (BBC Radio, SomaFM, NTS Radio, KEXP, Radio Paradise, Radio Caroline, The Lot Radio, etc.). Sources: GitHub repo mikepierce/internet-radio-streams and official broadcaster websites. All 8 genres updated with reliable streams. Needs retesting to confirm playback works."
   - agent: "main"
     message: "User requested 4 new genres: World News, Classical, Jazz, and Blues. Successfully added all 4 new genres with verified working radio streams. Total feature now includes 12 music/news genres: Pop, Rock, Rap/Hip Hop, R&B/Soul, Gospel, Israeli, Arabic, Metal, World News (BBC/NPR), Classical (BBC/Vermont/WRTI), Jazz (WRTI/Vermont/SomaFM), Blues (SomaFM/BBC/Radio Paradise). Updated UI with new tabs and updated descriptions. All streams sourced from reliable broadcasters. Ready for testing."
+  - agent: "main"
+    message: "User reported stations STILL not working. Major overhaul completed: 1) Changed ALL URLs from HTTPS to HTTP for better browser compatibility and CORS issues. 2) Switched all SomaFM streams from ice2 to ice1 servers (more stable). 3) Added COUNTRY genre with 4 stations (SomaFM Boot Liquor, KEXP, Radio Paradise, Folk Forward). 4) Replaced problematic streams across ALL genres with simpler MP3 formats instead of AAC/M3U8. 5) Updated Blues stations with better working alternatives. 6) Replaced Arabic streams with more reliable sources (BBC Arabic, Al Jazeera, Monte Carlo). Total genres now: 13 (Pop, Rock, Rap, R&B, Gospel, Israeli, Arabic, Metal, News, Classical, Jazz, Blues, Country) + Search + Favorites. Focus on maximum reliability and compatibility. Ready for thorough testing."
