@@ -66,17 +66,33 @@ const LanguageLearning = () => {
 
       recognitionRef.current.onresult = (event) => {
         const speechResult = event.results[0][0].transcript;
-        setUserTranscript(speechResult);
-        setIsListening(false);
+        
+        // Check if this is for conversation mode
+        if (isConversationActive) {
+          setIsListeningConversation(false);
+          handleVoiceConversation(speechResult);
+        } else {
+          setUserTranscript(speechResult);
+          setIsListening(false);
+        }
       };
 
       recognitionRef.current.onerror = () => {
         setIsListening(false);
+        setIsListeningConversation(false);
         toast.error('Voice recognition error');
       };
 
       recognitionRef.current.onend = () => {
         setIsListening(false);
+        if (isConversationActive && !isListeningConversation) {
+          // Auto re-enable listening in conversation mode
+          setTimeout(() => {
+            if (isConversationActive) {
+              startConversationListening();
+            }
+          }, 500);
+        }
       };
     }
 
@@ -89,7 +105,7 @@ const LanguageLearning = () => {
         clearTimeout(repeatIntervalRef.current);
       }
     };
-  }, []);
+  }, [isConversationActive]);
 
   const speakText = (text, lang) => {
     synthRef.current.cancel();
