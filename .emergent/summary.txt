@@ -1,34 +1,30 @@
 <analysis>
-The previous AI engineer successfully initiated and iteratively developed a multi-functional AI platform named Tribe AI. The development followed a user-driven agile approach, focusing on delivering core features rapidly and then iterating based on user feedback. Key challenges included clarifying broad initial requirements, navigating third-party API key management (especially for voice, leading to a phased approach), and ensuring legal compliance for content (e.g., music downloading). The engineer consistently demonstrated expertise in full-stack development (FastAPI, React, MongoDB), UI/UX design (Shadcn UI, modern aesthetic), and robust integration practices (Emergent LLM key, GitHub deployment). Significant effort was also put into project ownership, domain setup, and Git transfer, ensuring the user retained full control of the codebase. The engineer’s ability to adapt and troubleshoot, particularly for DNS propagation and voice recognition, was crucial.
+The AI engineer iteratively developed the Tribe AI application based on continuous user requests. Initially building core AI features like chat and image generation, the work expanded significantly. Key features added during this trajectory include a comprehensive Tribe AI Music internet radio player, an AI-powered Law Library for legal information and form drafting, a Tribe Office for local document generation (Word, Excel, PowerPoint) with future cloud integration potential, and a Tribe Studio offering canvas drawing and AI animation. Mobile experience was enhanced through PWA conversion, offline capabilities, and integrating camera functionality into several features. The engineer adeptly resolved technical issues such as backend import errors, UI component rendering problems (Radix UI, Konva), and refined external data integrations (radio streams) through persistent testing and updates. The development process consistently involved user confirmation and detailed progress reports.
 </analysis>
 
 <product_requirements>
-The user requested a comprehensive, multi-functional AI platform, initially named AI Platform and later rebranded to Tribe AI. The core application provides:
-1.  **AI Chatbot:** Supports multiple models (GPT-5, Claude, Gemini) for text-based conversations.
-2.  **Image Generator:** Utilizes OpenAI's gpt-image-1 for creating visuals.
-3.  **Code Assistant:** Provides coding help using GPT-5.
-4.  **Voice Assistant (Alpha):** Built using the browser's free Web Speech API for voice input and output, integrated into the existing AI models. This was a phased feature, with a placeholder initially.
-5.  **Critical Thinking Suite:** Includes dedicated AI tools for logic analysis, problem breakdown, decision-making (pros/cons), and a debate mode, presented in separate UI toolbars.
-6.  **Language Learning Program:** Features Alpha as an interactive voice teacher for English, French, Hebrew, and Spanish. It includes word repetition with pause/play and an open-mic conversational practice mode.
-7.  **Tribe AI Music:** A section for listening to free internet radio while using the app (after illegal music downloading was rejected).
+The user requested a multi-functional AI platform, Tribe AI, with initial features like AI Chatbot, Image Generator, Code Assistant, and Alpha Voice Assistant. Subsequent requirements included:
 
-Additional requirements included:
-*   **Authentication:** Both JWT (email/password) and Google social login.
-*   **Landing Page:** A futuristic/tech-designed landing page.
-*   **Branding:** Rebranded from AI Platform to Tribe AI with updated UI elements.
-*   **Deployment & Ownership:** Capability to transfer the codebase to the user's GitHub, set up a custom domain, and ensure full project portability.
+1.  **Tribe AI Music:** Internet radio with diverse genres (Pop, Rock, Metal, Electronic, Hip Hop, News, Classical, Blues, Jazz, Country, Oldies), search, and favorites.
+2.  **Law Library:** A self-help section offering legal information (Family, Criminal, Business, Landlord-Tenant, Immigration, US Federal/State/International), forms (Small Claims, Contracts, Divorce), AI-guided form filling, web search for live info, official links, and PDF download.
+3.  **Tribe Office:** A Document Creator for Word, Excel, and PowerPoint generation (locally with , , ) with future integration of Microsoft Graph API and Google Workspace API.
+4.  **Tribe Studio:** An Art Studio featuring professional and sketch canvas drawing, and AI text-to-animation movie generation using free services and a shared API key.
+5.  **Mobile Optimizations:** Convert Tribe AI to a Progressive Web App (PWA) with manifest, service worker, and offline capabilities; integrate mobile camera functionality into Image Generator, Tribe Studio's AI Animation, and Alpha Chat.
+6.  **UI/UX Improvements:** Rename AI Chat Assistant to Alpha Chat Assistant, add Created by Donald DeRouen credit, and reorganize Dashboard tabs into a two-row layout.
+7.  **Authentication:** Implement a Continue as Guest option for non-logged-in access.
+8.  **Bug Fixes:** Resolve backend login issues and frontend UI rendering errors related to Radix UI Tabs and Konva canvas.
 </product_requirements>
 
 <key_technical_concepts>
--   **Full-stack Architecture:** React.js (frontend), FastAPI (backend), MongoDB (database).
--   **AI Integration:** Emergent LLM key for multi-model LLM access (OpenAI, Claude, Gemini text/image), browser's Web Speech API for voice.
--   **UI Framework:** Shadcn UI components, Tailwind CSS for styling.
--   **Authentication:** JWT and Google OAuth.
--   **Deployment:** Kubernetes container environment (Emergent platform), custom domain (DNS A records), GitHub for source control.
--   **Python Libraries:** To use the fastapi command, please install "fastapi[standard]":
+-   **Full-stack Architecture**: React.js, FastAPI, MongoDB.
+-   **AI Integration**: Emergent LLM key (OpenAI, Claude, Gemini), Web Speech API, free AI text-to-video APIs.
+-   **UI Framework**: Shadcn UI, Tailwind CSS.
+-   **Authentication**: JWT, Google OAuth, Guest Access.
+-   **Deployment**: Kubernetes, PWA (manifest, service worker, offline support).
+-   **Python Libraries**: To use the fastapi command, please install "fastapi[standard]":
 
-	pip install "fastapi[standard]", , , , , , , , , , .
--   **JavaScript Libraries:** , , , , , , .
+	pip install "fastapi[standard]", , , , , .
+-   **JavaScript Libraries**: , , , , , .
 </key_technical_concepts>
 
 <code_architecture>
@@ -39,86 +35,64 @@ The application uses a standard full-stack structure with a  (FastAPI),  (React)
 **Key Files and Changes:**
 
 *   **/app/backend/server.py**:
-    *   **Importance:** This is the core FastAPI backend application, handling API routes, authentication, AI integrations, and database interactions.
-    *   **Changes:**
-        *   Initial setup for chat, image, code assistance, and authentication.
-        *   Integrated  for LLM calls.
-        *   Modified to include  and  functions.
-        *   Added Pydantic models: , , , , , , .
-        *   Implemented new endpoints for:
-            *   
-            *   
-            *   
-            *   
-            *   
-            *   
-            *   
-            *   
-            *   
-            *   
-            *   
-        *   JWT secret fallback value was secured via  update.
+    *   **Importance**: Core backend logic, API routes, and integrations.
+    *   **Changes**: Added new API endpoints for Law Library (legal search, form filling, PDF download), Tribe Office (Word, Excel, PowerPoint generation), and AI video generation for Tribe Studio. Fixed login issues by importing  and  from FastAPI.
 *   **/app/backend/requirements.txt**:
-    *   **Importance:** Lists all Python dependencies for the backend.
-    *   **Changes:** Added , ,  to support new features like LLM access and PDF export.
-*   **/app/backend/.env**:
-    *   **Importance:** Stores environment variables for the backend.
-    *   **Changes:** Added  and updated  with a secure value.
+    *   **Importance**: Lists Python package dependencies.
+    *   **Changes**: Added , ,  for Tribe Office document generation.
 *   **/app/frontend/src/App.js**:
-    *   **Importance:** The main React component, responsible for routing and global layout.
-    *   **Changes:** Configured routing for  and . Rebranded AI Platform to Tribe AI.
-*   **/app/frontend/src/App.css**:
-    *   **Importance:** Global CSS for the application.
-    *   **Changes:** Updated with new design tokens and branding colors for Tribe AI.
+    *   **Importance**: Handles main application routing and branding.
+    *   **Changes**: Rebranded AI Platform to Tribe AI.
 *   **/app/frontend/src/pages/LandingPage.js**:
-    *   **Importance:** The initial user-facing page.
-    *   **Changes:** Rebranded to Tribe AI, updated UI text, and integrated Google OAuth login flow (though a hardcoded URL was flagged as a minor warning by the deployer agent).
+    *   **Importance**: The initial page users see.
+    *   **Changes**: Added Continue as Guest functionality (button in hero section and authentication modal) for immediate access without login.
 *   **/app/frontend/src/pages/Dashboard.js**:
-    *   **Importance:** The main interface for interacting with all AI features.
-    *   **Changes:**
-        *   Rebranded to Tribe AI.
-        *   Integrated UI for Chatbot, Image Generator, and Code Assistant.
-        *   Added new tabs and integrated components for: Critical Thinking, Alpha Voice, and Language Learning.
-        *   A new tab for Tribe AI Music is in the process of being added.
-*   **/app/frontend/src/components/CriticalThinking.js**:
-    *   **Importance:** New React component providing UI for the critical thinking tools.
-    *   **Changes:** Created to encapsulate the Problem Analyzer, Decision Helper, and Debate Mode UI, making API calls to corresponding backend endpoints.
-*   **/app/frontend/src/components/AlphaVoice.js**:
-    *   **Importance:** New React component for the voice assistant functionality.
-    *   **Changes:** Created to implement voice input (speech-to-text) and voice output (text-to-speech) using the browser's Web Speech API, integrating with existing AI models for responses.
-*   **/app/frontend/src/components/LanguageLearning.js**:
-    *   **Importance:** New React component for the language learning program.
-    *   **Changes:** Created to offer structured lessons, practice sessions with word repetition and pause/play, and an open-mic conversational practice mode, leveraging Alpha for interactive responses. Includes a Push to Talk button for manual voice input control.
+    *   **Importance**: The central hub for all AI features.
+    *   **Changes**: Integrated new tabs and components for Tribe AI Music, Law Library, Tribe Office, and Tribe Studio. Renamed AI Chat Assistant to Alpha Chat Assistant, adding voice recording, typing indicators, and camera functionality for image uploads to chat. Added Created by Donald DeRouen credit and reorganized navigation tabs into two rows, fixing a  error by correctly using two  components. Integrated mobile camera access into the Image Generator tab and an  component.
 *   **/app/frontend/src/components/TribeAIMusic.js**:
-    *   **Importance:** New React component for internet radio.
-    *   **Changes:** Created as a placeholder, to be integrated into the Dashboard for streaming legal internet radio stations.
-*   **/app/frontend/.env**:
-    *   **Importance:** Environment variables for the frontend.
-    *   **Changes:** Not explicitly mentioned, but would typically contain  and potentially other frontend-specific keys.
-*   **/app/README.md**:
-    *   **Importance:** Project documentation.
-    *   **Changes:** Updated with comprehensive documentation about the Tribe AI Platform, including setup, deployment, and features.
+    *   **Importance**: Provides internet radio streaming functionality.
+    *   **Changes**: Extensively updated to include reliable stream URLs for numerous genres (Pop, Rock, Metal, Electronic, Hip Hop, News, Classical, Blues, Jazz, Country, Oldies). UI updated to include new genre tabs, info card, and subtitle reflecting these additions.
+*   **/app/frontend/src/components/LawLibrary.js**:
+    *   **Importance**: New component for legal self-help resources.
+    *   **Changes**: Created to display legal information, forms, and AI-assisted drafting/download features.
+*   **/app/frontend/src/components/TribeOffice.js**:
+    *   **Importance**: New component for document creation.
+    *   **Changes**: Created to facilitate generating Word, Excel, and PowerPoint files locally, and outline future cloud integration options.
+*   **/app/frontend/src/components/TribeStudio.js**:
+    *   **Importance**: New component for art creativity and AI animation.
+    *   **Changes**: Created to offer professional and sketch canvas drawing modes and AI text-to-video animation. Fixed a Konva rendering error by ensuring correct children types. Integrated mobile camera access into the AI Animation section.
+*   **/app/frontend/public/manifest.json**:
+    *   **Importance**: Essential for Progressive Web App (PWA) features.
+    *   **Changes**: Created to define app metadata and PWA behavior.
+*   **/app/frontend/public/service-worker.js**:
+    *   **Importance**: Enables offline capabilities for the PWA.
+    *   **Changes**: Created, then enhanced with better caching strategies for improved offline functionality.
+*   **/app/frontend/public/offline.html**:
+    *   **Importance**: Fallback page for when the PWA is offline.
+    *   **Changes**: Created to provide a user-friendly message during offline access.
+*   **/app/frontend/public/index.html**:
+    *   **Importance**: The main entry point HTML file.
+    *   **Changes**: Updated with PWA meta tags and link to .
+*   **/app/frontend/src/index.js**:
+    *   **Importance**: React application's entry point.
+    *   **Changes**: Modified to register the PWA service worker.
+*   **/app/frontend/src/hooks/useOnlineStatus.js**:
+    *   **Importance**: Custom React hook to detect online/offline status.
+    *   **Changes**: Created to provide real-time network status to components.
 </code_architecture>
 
 <pending_tasks>
 -   Complete the frontend UI for **Language Translation** (backend implemented).
 -   Complete the frontend UI for **Export Chat History** (backend implemented).
 -   Complete the frontend UI for the **User Dashboard / Usage Statistics** (backend implemented).
--   Integrate the  component into the  and implement the internet radio streaming functionality.
--   Implement the full Voice Assistant integration using the user's OpenAI API key (Phase 2, placeholder exists).
+-   Implement the full Voice Assistant integration using the user's OpenAI API key (Phase 2).
+-   Implement full cloud integrations for **Tribe Office** (Microsoft Graph API, Google Workspace API).
 </pending_tasks>
 
 <current_work>
-Immediately before this summary request, the AI engineer was working on integrating a new feature: **Tribe AI Music.**
-
-The user initially requested a music section that would allow downloading of free music, which the AI engineer immediately identified as a critical legal issue due to copyright infringement. The AI engineer explicitly refused to proceed with the illegal request and instead offered legal alternatives. The user chose the recommendation to implement Internet radio functionality, which provides variety, covers all requested genres, and is free and legal.
-
-The AI engineer has successfully created the new React component for this feature: .
-
-The next step in the process, as indicated by the last message, is to add this newly created music component to the main application dashboard by updating  with a new Music tab. The implementation details for streaming internet radio stations within  would follow. No backend changes for this specific feature have been explicitly mentioned or implemented yet, suggesting the current focus is on the frontend UI and integration of external radio streams.
+Immediately before this summary request, the AI engineer was working on completing the mobile optimizations for the Tribe AI application. The current task is to implement the Web Share API for sharing user-generated content, such as drawings from Tribe Studio or documents from Tribe Office. This is the final step in a series of mobile enhancements that included converting the app to a Progressive Web App (PWA), adding comprehensive offline capabilities, and integrating mobile camera functionality into the Image Generator, Tribe Studio's AI Animation, and the Alpha Chat feature, allowing users to interact with AI using photos.
 </current_work>
 
 <optional_next_step>
-Integrate the  component into  by adding a new Music tab.
+Implement the Web Share API for sharing creations within the Tribe AI application.
 </optional_next_step>
-
