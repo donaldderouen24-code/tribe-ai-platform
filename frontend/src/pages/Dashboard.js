@@ -33,6 +33,7 @@ const Dashboard = ({ user, onLogout }) => {
   const [chatSessionId, setChatSessionId] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [chatImage, setChatImage] = useState(null);
   
   // Image state
   const [imagePrompt, setImagePrompt] = useState('');
