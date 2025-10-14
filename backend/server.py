@@ -756,6 +756,219 @@ async def get_user_sessions(request: Request):
         logger.error(f"Sessions retrieval error: {e}")
         raise HTTPException(status_code=500, detail="Failed to retrieve sessions")
 
+# ============= Critical Thinking Routes =============
+
+@api_router.post("/critical-thinking/analyze")
+async def critical_thinking_analyze(request: Request, ct_request: CriticalThinkingRequest):
+    """Critical thinking analysis - identifies assumptions, biases, logical fallacies"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        system_message = """You are a Critical Thinking Expert. Your role is to:
+1. Identify assumptions and hidden biases
+2. Detect logical fallacies and weak arguments
+3. Question premises and conclusions
+4. Provide multiple perspectives
+5. Challenge conventional thinking
+6. Ask probing questions
+
+Be thorough, objective, and constructive in your analysis."""
+
+        prompt = f"Topic: {ct_request.topic}"
+        if ct_request.context:
+            prompt += f"\n\nContext: {ct_request.context}"
+        
+        prompt += "\n\nProvide a comprehensive critical thinking analysis."
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=system_message
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        user_msg = UserMessage(text=prompt)
+        response_text = await chat.send_message(user_msg)
+        
+        return {
+            'success': True,
+            'analysis': response_text
+        }
+        
+    except Exception as e:
+        logger.error(f"Critical thinking error: {e}")
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+
+@api_router.post("/critical-thinking/problem-solve")
+async def problem_solver(request: Request, problem_request: ProblemAnalysisRequest):
+    """Systematic problem breakdown and solution generation"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        system_message = """You are a Problem-Solving Expert. Break down problems systematically:
+
+1. PROBLEM DEFINITION
+   - Clearly state the problem
+   - Identify root causes
+   - Distinguish symptoms from causes
+
+2. ANALYSIS
+   - What factors contribute?
+   - What constraints exist?
+   - What resources are available?
+
+3. SOLUTIONS
+   - Generate multiple solutions (3-5)
+   - Evaluate each solution's feasibility
+   - Consider short-term vs long-term impact
+
+4. RECOMMENDATION
+   - Best solution and why
+   - Implementation steps
+   - Potential obstacles
+
+Be structured, thorough, and actionable."""
+
+        prompt = f"Problem: {problem_request.problem}"
+        if problem_request.background:
+            prompt += f"\n\nBackground: {problem_request.background}"
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=system_message
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        user_msg = UserMessage(text=prompt)
+        response_text = await chat.send_message(user_msg)
+        
+        return {
+            'success': True,
+            'analysis': response_text
+        }
+        
+    except Exception as e:
+        logger.error(f"Problem solving error: {e}")
+        raise HTTPException(status_code=500, detail=f"Problem analysis failed: {str(e)}")
+
+@api_router.post("/critical-thinking/decision")
+async def decision_helper(request: Request, decision_request: DecisionRequest):
+    """Comprehensive decision analysis with pros, cons, and recommendations"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        system_message = """You are a Decision Analysis Expert. Help people make better decisions by:
+
+1. CLARIFYING THE DECISION
+   - What exactly needs to be decided?
+   - Why is this decision important?
+   - What's the timeline?
+
+2. OPTIONS ANALYSIS
+   - List all viable options
+   - Pros and cons for each
+   - Short-term and long-term implications
+
+3. RISK ASSESSMENT
+   - What could go wrong?
+   - Probability and impact of risks
+   - Mitigation strategies
+
+4. DECISION CRITERIA
+   - What factors matter most?
+   - How to weigh different factors
+   - Trade-offs to consider
+
+5. RECOMMENDATION
+   - Best option based on analysis
+   - Implementation considerations
+   - Monitoring and adjustment plan
+
+Be objective, thorough, and practical."""
+
+        prompt = f"Decision: {decision_request.decision}"
+        if decision_request.options:
+            prompt += f"\n\nOptions being considered: {', '.join(decision_request.options)}"
+        if decision_request.context:
+            prompt += f"\n\nContext: {decision_request.context}"
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=system_message
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        user_msg = UserMessage(text=prompt)
+        response_text = await chat.send_message(user_msg)
+        
+        return {
+            'success': True,
+            'analysis': response_text
+        }
+        
+    except Exception as e:
+        logger.error(f"Decision analysis error: {e}")
+        raise HTTPException(status_code=500, detail=f"Decision analysis failed: {str(e)}")
+
+@api_router.post("/critical-thinking/debate")
+async def debate_mode(request: Request, debate_request: DebateRequest):
+    """Devil's advocate - challenges your position with counter-arguments"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        if debate_request.position == "against":
+            system_message = """You are playing Devil's Advocate. Your role is to:
+1. Challenge the given statement with strong counter-arguments
+2. Point out weaknesses and flaws in reasoning
+3. Present alternative perspectives
+4. Question assumptions
+5. Provide evidence that contradicts the statement
+6. Be respectful but rigorous in your critique
+
+Present the strongest possible case AGAINST the statement."""
+        else:
+            system_message = """You are playing Devil's Advocate. Your role is to:
+1. Present the strongest possible case FOR the statement
+2. Counter common objections
+3. Highlight benefits and advantages
+4. Provide supporting evidence
+5. Challenge skepticism
+6. Be persuasive but honest
+
+Present the strongest possible case FOR the statement."""
+        
+        prompt = f"Statement: {debate_request.statement}\n\nPresent your {debate_request.position.upper()} arguments."
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=system_message
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        user_msg = UserMessage(text=prompt)
+        response_text = await chat.send_message(user_msg)
+        
+        return {
+            'success': True,
+            'arguments': response_text,
+            'position': debate_request.position
+        }
+        
+    except Exception as e:
+        logger.error(f"Debate mode error: {e}")
+        raise HTTPException(status_code=500, detail=f"Debate analysis failed: {str(e)}")
+
 # ============= Root Routes =============
 
 @api_router.get("/")
