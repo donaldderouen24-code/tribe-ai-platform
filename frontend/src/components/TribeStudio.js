@@ -388,10 +388,13 @@ const TribeStudio = () => {
                   <Trash2 className="w-4 h-4 mr-1" />
                   Clear
                 </Button>
-                <Button onClick={exportCanvas} variant="outline" size="sm" className="text-green-400 border-green-400/30">
-                  <Download className="w-4 h-4 mr-1" />
-                  Export
-                </Button>
+                <ShareButton 
+                  onClick={handleShareCanvas}
+                  variant="outline"
+                  size="sm"
+                  className="text-purple-400 border-purple-400/30 hover:border-purple-400"
+                  label="Share"
+                />
               </div>
             </div>
           </Card>
