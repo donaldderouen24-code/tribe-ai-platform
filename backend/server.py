@@ -980,6 +980,197 @@ Present the strongest possible case FOR the statement."""
         logger.error(f"Debate mode error: {e}")
         raise HTTPException(status_code=500, detail=f"Debate analysis failed: {str(e)}")
 
+# ============= Language Learning Routes =============
+
+@api_router.post("/language-learning/lesson")
+async def get_language_lesson(request: Request, lesson_request: LanguageLessonRequest):
+    """Get a language lesson from Alpha teacher"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        language_names = {
+            "english": "English",
+            "french": "French",
+            "hebrew": "Hebrew",
+            "spanish": "Spanish"
+        }
+        
+        language_name = language_names.get(lesson_request.language, "English")
+        
+        system_message = f"""You are Alpha, a friendly and encouraging language teacher specializing in {language_name}. 
+
+Your teaching style:
+- Patient and supportive
+- Use simple explanations
+- Provide examples with translations
+- Teach pronunciation tips
+- Include cultural context
+- Encourage practice
+
+Level: {lesson_request.level.capitalize()}
+Lesson Type: {lesson_request.lesson_type.capitalize()}
+
+Structure your lesson:
+1. Introduction (what we'll learn)
+2. Main content (vocabulary/grammar/phrases)
+3. Examples with translations
+4. Pronunciation tips
+5. Practice exercises
+6. Encouragement to continue
+
+Keep lessons engaging and appropriate for {lesson_request.level} level."""
+
+        topic_text = f" focusing on {lesson_request.topic}" if lesson_request.topic else ""
+        prompt = f"Teach me a {lesson_request.level} level {lesson_request.lesson_type} lesson in {language_name}{topic_text}."
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=system_message
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        user_msg = UserMessage(text=prompt)
+        response_text = await chat.send_message(user_msg)
+        
+        return {
+            'success': True,
+            'lesson': response_text,
+            'language': lesson_request.language,
+            'level': lesson_request.level,
+            'type': lesson_request.lesson_type
+        }
+        
+    except Exception as e:
+        logger.error(f"Language lesson error: {e}")
+        raise HTTPException(status_code=500, detail=f"Lesson generation failed: {str(e)}")
+
+@api_router.post("/language-learning/practice")
+async def practice_language(request: Request, practice_request: LanguagePracticeRequest):
+    """Practice pronunciation and get feedback from Alpha"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        language_names = {
+            "english": "English",
+            "french": "French",
+            "hebrew": "Hebrew",
+            "spanish": "Spanish"
+        }
+        
+        language_name = language_names.get(practice_request.language, "English")
+        
+        if practice_request.user_attempt:
+            # User provided their attempt, give feedback
+            system_message = f"""You are Alpha, an encouraging {language_name} language teacher. 
+
+The student is practicing the phrase: "{practice_request.phrase}"
+Their attempt was: "{practice_request.user_attempt}"
+
+Provide:
+1. Positive feedback (what they did right)
+2. Gentle corrections (if needed)
+3. Pronunciation tips
+4. Encouragement
+5. Suggest trying again or moving forward
+
+Be supportive and motivating!"""
+            
+            prompt = f"Please give me feedback on my pronunciation attempt."
+        else:
+            # User wants to learn the phrase
+            system_message = f"""You are Alpha, a friendly {language_name} language teacher.
+
+Teach the student this phrase: "{practice_request.phrase}"
+
+Provide:
+1. The correct pronunciation (phonetic breakdown)
+2. Literal translation (if different from English)
+3. When to use this phrase
+4. Cultural context
+5. Tips for saying it naturally
+6. Encourage them to practice"""
+            
+            prompt = f"Teach me how to say and use this phrase in {language_name}."
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message=system_message
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        user_msg = UserMessage(text=prompt)
+        response_text = await chat.send_message(user_msg)
+        
+        return {
+            'success': True,
+            'feedback': response_text,
+            'language': practice_request.language,
+            'phrase': practice_request.phrase
+        }
+        
+    except Exception as e:
+        logger.error(f"Language practice error: {e}")
+        raise HTTPException(status_code=500, detail=f"Practice session failed: {str(e)}")
+
+@api_router.post("/language-learning/conversation")
+async def language_conversation(request: Request, message: ChatMessage):
+    """Have a conversation in target language with Alpha"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        # Expect language to be passed in the message
+        target_language = message.language or "en"
+        
+        language_names = {
+            "en": "English",
+            "fr": "French",
+            "he": "Hebrew",
+            "es": "Spanish"
+        }
+        
+        language_name = language_names.get(target_language, "English")
+        
+        system_message = f"""You are Alpha, a conversational language partner for {language_name} learning.
+
+Guidelines:
+- Respond naturally in {language_name}
+- Keep responses simple and clear
+- Correct major errors gently
+- Ask follow-up questions
+- Use common, everyday language
+- Be encouraging and patient
+- Occasionally provide tips
+
+Goal: Help the learner practice real conversation in {language_name}."""
+
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=message.session_id or str(uuid.uuid4()),
+            system_message=system_message
+        )
+        chat.with_model("openai", "gpt-5")
+        
+        user_msg = UserMessage(text=message.message)
+        response_text = await chat.send_message(user_msg)
+        
+        return {
+            'success': True,
+            'response': response_text,
+            'language': target_language
+        }
+        
+    except Exception as e:
+        logger.error(f"Language conversation error: {e}")
+        raise HTTPException(status_code=500, detail=f"Conversation failed: {str(e)}")
+
 # ============= Root Routes =============
 
 @api_router.get("/")
