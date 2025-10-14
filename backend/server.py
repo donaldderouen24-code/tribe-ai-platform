@@ -1198,11 +1198,12 @@ async def search_legal_info(request: LawSearchRequest):
     try:
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
-            session_id=str(uuid.uuid4())
+            session_id=str(uuid.uuid4()),
+            system_message="You are a legal information assistant."
         )
         chat.with_model("openai", "gpt-5")
         
-        prompt = f"""You are a legal information assistant. Provide accurate, helpful legal information about: {request.query}
+        prompt = f"""Provide accurate, helpful legal information about: {request.query} Provide accurate, helpful legal information about: {request.query}
 
 Category: {request.category}
 
