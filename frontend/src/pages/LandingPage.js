@@ -39,6 +39,18 @@ const LandingPage = ({ setUser }) => {
     window.location.href = EMERGENT_AUTH_URL;
   };
 
+  const handleGuestMode = () => {
+    // Set a guest user
+    const guestUser = {
+      id: 'guest-' + Date.now(),
+      name: 'Guest User',
+      email: 'guest@tribe.ai',
+      isGuest: true
+    };
+    setUser(guestUser);
+    toast.success('Welcome, Guest! Exploring Tribe AI...');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden">
       {/* Animated background elements */}
