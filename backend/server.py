@@ -82,6 +82,7 @@ class ChatMessage(BaseModel):
     message: str
     model: str = "gpt-5"  # gpt-5, claude-4-sonnet-20250514, gemini-2.5-pro
     session_id: Optional[str] = None
+    language: Optional[str] = "en"  # en, he, es, zh, fr
 
 class ImageGenerateRequest(BaseModel):
     prompt: str
