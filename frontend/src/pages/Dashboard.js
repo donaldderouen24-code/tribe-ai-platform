@@ -113,6 +113,25 @@ const Dashboard = ({ user, onLogout }) => {
     recognition.start();
   };
 
+  // Handle Chat Image Upload
+  const handleChatImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setChatImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        toast.success('📸 Photo attached! Ask me anything about it.');
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Remove chat image
+  const removeChatImage = () => {
+    setChatImage(null);
+    toast.info('Photo removed');
+  };
+
   // Handle Image Generation
   const handleGenerateImage = async () => {
     if (!imagePrompt.trim()) return;
