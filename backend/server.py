@@ -1541,7 +1541,12 @@ async def generate_ai_video(
 ):
     """Generate AI video using free open-source models"""
     try:
-        chat = LlmChat(api_key=EMERGENT_LLM_KEY, model="gpt-5")
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message="You are an AI video generation assistant."
+        )
+        chat.with_model("openai", "gpt-5")
         
         # Enhance the prompt based on style
         style_prompts = {
