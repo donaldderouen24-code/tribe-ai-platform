@@ -174,6 +174,10 @@ const Dashboard = ({ user, onLogout }) => {
               <Mic className="w-4 h-4 mr-2" />
               Alpha Voice
             </TabsTrigger>
+            <TabsTrigger value="language" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-language">
+              <Globe className="w-4 h-4 mr-2" />
+              Learn Languages
+            </TabsTrigger>
           </TabsList>
 
           {/* Chat Tab */}
