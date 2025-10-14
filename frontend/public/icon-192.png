@@ -1,0 +1,11 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22d3ee;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#14b8a6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="url(#gradient)"/>
+  <text x="256" y="340" font-family="Arial, sans-serif" font-size="200" font-weight="bold" text-anchor="middle" fill="#0f172a">AI</text>
+  <path d="M 150,150 L 200,200 M 200,150 L 150,200 M 350,150 L 350,200 L 375,175 M 350,175 L 325,175" stroke="#0f172a" stroke-width="15" fill="none" stroke-linecap="round"/>
+</svg>
