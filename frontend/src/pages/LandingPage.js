@@ -107,11 +107,13 @@ const LandingPage = ({ setUser }) => {
               Start Creating Now
             </Button>
             <Button 
+              onClick={handleGuestMode}
               size="lg"
               variant="outline"
               className="border-2 border-cyan-500/30 hover:border-cyan-500 text-cyan-400 hover:text-cyan-300 bg-slate-900/50 hover:bg-slate-900 px-8 py-6 text-lg"
+              data-testid="guest-mode-btn"
             >
-              Learn More
+              Continue as Guest
             </Button>
           </div>
         </div>
