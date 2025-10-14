@@ -406,8 +406,41 @@ const LanguageLearning = () => {
           <Card className="bg-slate-900/50 border-slate-700/50 p-6">
             <h3 className="text-xl font-bold text-slate-100 mb-4">Practice with Alpha</h3>
             <p className="text-slate-400 text-sm mb-6">
-              Enter a phrase, hear Alpha say it, then try to repeat it. Alpha will give you feedback!
+              Enter a phrase, hear Alpha repeat it multiple times, then try it yourself!
             </p>
+
+            {/* Repeat Settings */}
+            <Card className="bg-slate-800/50 border-slate-600/50 p-4 mb-6">
+              <h4 className="text-sm font-semibold text-emerald-400 mb-4">Repeat Settings</h4>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-400 mb-2 block">
+                    Repetitions: {repeatCount}x
+                  </label>
+                  <Slider
+                    value={[repeatCount]}
+                    onValueChange={(val) => setRepeatCount(val[0])}
+                    min={1}
+                    max={10}
+                    step={1}
+                    className="bg-slate-700"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-slate-400 mb-2 block">
+                    Pause Between: {repeatDelay}s
+                  </label>
+                  <Slider
+                    value={[repeatDelay]}
+                    onValueChange={(val) => setRepeatDelay(val[0])}
+                    min={0.5}
+                    max={3}
+                    step={0.5}
+                    className="bg-slate-700"
+                  />
+                </div>
+              </div>
+            </Card>
 
             <div className="space-y-4 mb-6">
               <div>
@@ -417,27 +450,92 @@ const LanguageLearning = () => {
                   value={practicePhrase}
                   onChange={(e) => setPracticePhrase(e.target.value)}
                   className="bg-slate-800 border-slate-600 text-slate-100"
+                  data-testid="practice-phrase-input"
                 />
               </div>
+
+              {/* Alpha Speaking Status */}
+              {isSpeaking && (
+                <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Volume2 className="w-5 h-5 text-emerald-400 animate-pulse" />
+                      <p className="text-sm font-semibold text-emerald-400">
+                        Alpha is teaching... (Repetition {currentRepeat} of {repeatCount})
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      {!isPaused ? (
+                        <Button
+                          onClick={pauseSpeaking}
+                          size="sm"
+                          variant="outline"
+                          className="border-yellow-500/50 hover:border-yellow-500 text-yellow-400"
+                          data-testid="pause-btn"
+                        >
+                          <Pause className="w-4 h-4" />
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={resumeSpeaking}
+                          size="sm"
+                          variant="outline"
+                          className="border-emerald-500/50 hover:border-emerald-500 text-emerald-400"
+                          data-testid="resume-btn"
+                        >
+                          <Play className="w-4 h-4" />
+                        </Button>
+                      )}
+                      <Button
+                        onClick={stopSpeaking}
+                        size="sm"
+                        variant="outline"
+                        className="border-red-500/50 hover:border-red-500 text-red-400"
+                        data-testid="stop-btn"
+                      >
+                        Stop
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="w-full bg-slate-700 rounded-full h-2">
+                    <div 
+                      className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${(currentRepeat / repeatCount) * 100}%` }}
+                    ></div>
+                  </div>
+                </div>
+              )}
 
               <div className="flex gap-3">
                 <Button
                   onClick={handlePracticePhrase}
-                  disabled={practiceLoading || !practicePhrase.trim()}
+                  disabled={practiceLoading || !practicePhrase.trim() || isSpeaking}
                   className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 border-0 flex-1"
+                  data-testid="learn-phrase-btn"
                 >
                   {practiceLoading ? (
                     <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Getting Feedback...</>
                   ) : (
-                    <><Target className="w-5 h-5 mr-2" /> Learn This Phrase</>
+                    <><Target className="w-5 h-5 mr-2" /> Learn This Phrase ({repeatCount}x)</>
                   )}
                 </Button>
 
                 <Button
-                  onClick={() => startListening(selectedLanguage)}
-                  disabled={isListening || !practicePhrase.trim()}
+                  onClick={() => speakWithRepeat(practicePhrase, selectedLanguage)}
+                  disabled={!practicePhrase.trim() || isSpeaking}
                   variant="outline"
                   className="border-emerald-500/30 hover:border-emerald-500 text-emerald-400"
+                  data-testid="repeat-only-btn"
+                >
+                  <RotateCw className="w-5 h-5" />
+                </Button>
+
+                <Button
+                  onClick={() => startListening(selectedLanguage)}
+                  disabled={isListening || !practicePhrase.trim() || isSpeaking}
+                  variant="outline"
+                  className="border-emerald-500/30 hover:border-emerald-500 text-emerald-400"
+                  data-testid="record-btn"
                 >
                   <Mic className={`w-5 h-5 ${isListening ? 'animate-pulse' : ''}`} />
                 </Button>
