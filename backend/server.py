@@ -597,6 +597,9 @@ async def code_assist(request: Request, code_request: CodeAssistRequest):
         user_msg = UserMessage(text=prompt)
         response_text = await chat.send_message(user_msg)
         
+        # Update stats
+        await update_user_stats(user['id'], 'code')
+        
         return {
             'success': True,
             'response': response_text,
@@ -606,6 +609,134 @@ async def code_assist(request: Request, code_request: CodeAssistRequest):
     except Exception as e:
         logger.error(f"Code assist error: {e}")
         raise HTTPException(status_code=500, detail=f"Code assistance failed: {str(e)}")
+
+# ============= Export & Analytics Routes =============
+
+@api_router.post("/chat/export")
+async def export_chat(request: Request, export_request: ExportFormat):
+    """Export chat history as PDF or TXT"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        # Get conversation
+        conversation = await db.conversations.find_one(
+            {'user_id': user['id'], 'session_id': export_request.session_id},
+            {'_id': 0}
+        )
+        
+        if not conversation:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+        
+        if export_request.format == "pdf":
+            # Generate PDF
+            buffer = BytesIO()
+            doc = SimpleDocTemplate(buffer, pagesize=letter)
+            styles = getSampleStyleSheet()
+            story = []
+            
+            # Add title
+            title = Paragraph(f"<b>Tribe AI Chat Export</b>", styles['Title'])
+            story.append(title)
+            story.append(Spacer(1, 12))
+            
+            # Add messages
+            for msg in conversation['messages']:
+                role = "You" if msg['role'] == 'user' else "AI"
+                text = f"<b>{role}:</b> {msg['content']}"
+                p = Paragraph(text, styles['Normal'])
+                story.append(p)
+                story.append(Spacer(1, 12))
+            
+            doc.build(story)
+            buffer.seek(0)
+            
+            return StreamingResponse(
+                buffer,
+                media_type="application/pdf",
+                headers={"Content-Disposition": f"attachment; filename=chat_{export_request.session_id[:8]}.pdf"}
+            )
+        
+        else:  # TXT format
+            text_content = f"Tribe AI Chat Export\n{'='*50}\n\n"
+            for msg in conversation['messages']:
+                role = "You" if msg['role'] == 'user' else "AI"
+                text_content += f"{role}: {msg['content']}\n\n"
+            
+            buffer = BytesIO(text_content.encode('utf-8'))
+            return StreamingResponse(
+                buffer,
+                media_type="text/plain",
+                headers={"Content-Disposition": f"attachment; filename=chat_{export_request.session_id[:8]}.txt"}
+            )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Export error: {e}")
+        raise HTTPException(status_code=500, detail=f"Export failed: {str(e)}")
+
+@api_router.get("/user/stats")
+async def get_user_stats(request: Request):
+    """Get user statistics"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        stats = await db.user_stats.find_one({'user_id': user['id']}, {'_id': 0})
+        
+        if not stats:
+            stats = {
+                'total_messages': 0,
+                'total_images': 0,
+                'total_code_requests': 0,
+                'total_sessions': 0,
+                'last_activity': None
+            }
+        
+        return {
+            'success': True,
+            'stats': stats
+        }
+        
+    except Exception as e:
+        logger.error(f"Stats retrieval error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve stats")
+
+@api_router.get("/user/sessions")
+async def get_user_sessions(request: Request):
+    """Get all user chat sessions"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        sessions = await db.conversations.find(
+            {'user_id': user['id']},
+            {'_id': 0, 'session_id': 1, 'model': 1, 'created_at': 1, 'messages': 1}
+        ).to_list(100)
+        
+        # Format sessions
+        session_list = []
+        for session in sessions:
+            session_list.append({
+                'session_id': session['session_id'],
+                'model': session['model'],
+                'created_at': session['created_at'],
+                'message_count': len(session.get('messages', [])),
+                'last_message': session['messages'][-1]['content'][:100] if session.get('messages') else ""
+            })
+        
+        return {
+            'success': True,
+            'sessions': session_list
+        }
+        
+    except Exception as e:
+        logger.error(f"Sessions retrieval error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve sessions")
 
 # ============= Root Routes =============
 
