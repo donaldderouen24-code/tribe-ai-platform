@@ -230,6 +230,10 @@ const Dashboard = ({ user, onLogout }) => {
               <Scale className="w-4 h-4 mr-2" />
               Law Library
             </TabsTrigger>
+            <TabsTrigger value="office" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-slate-950" data-testid="tab-office">
+              <FileText className="w-4 h-4 mr-2" />
+              Tribe Office
+            </TabsTrigger>
           </TabsList>
 
           {/* Chat Tab */}
