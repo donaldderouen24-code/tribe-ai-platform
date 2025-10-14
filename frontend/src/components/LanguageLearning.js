@@ -407,45 +407,72 @@ const LanguageLearning = () => {
   };
 
   const startVoiceConversation = () => {
-    setIsConversationActive(true);
-    setConversationSessionId(Date.now().toString());
-    setConversationMessages([]);
-    toast.success(`Voice conversation started! Speak in ${languages[selectedLanguage].name}`);
-    
-    // Start with Alpha greeting
-    const greeting = selectedLanguage === 'spanish' ? '¡Hola! ¿Cómo estás?' :
-                     selectedLanguage === 'french' ? 'Bonjour! Comment allez-vous?' :
-                     selectedLanguage === 'hebrew' ? 'שלום! מה שלומך?' :
-                     'Hello! How are you?';
-    
-    setConversationMessages([{ role: 'assistant', content: greeting }]);
-    
-    const utterance = new SpeechSynthesisUtterance(greeting);
-    utterance.lang = languages[selectedLanguage]?.code || 'en-US';
-    utterance.rate = 0.9;
-    
-    utterance.onend = () => {
-      // Start listening after greeting
-      setTimeout(() => {
-        startConversationListening();
-      }, 500);
-    };
-    
-    synthRef.current.speak(utterance);
+    // Check microphone permission first
+    navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(() => {
+        console.log('Microphone permission granted');
+        setIsConversationActive(true);
+        setConversationSessionId(Date.now().toString());
+        setConversationMessages([]);
+        toast.success(`Voice conversation started! Speak in ${languages[selectedLanguage].name}`, {
+          duration: 3000
+        });
+        
+        // Start with Alpha greeting
+        const greeting = selectedLanguage === 'spanish' ? '¡Hola! ¿Cómo estás?' :
+                        selectedLanguage === 'french' ? 'Bonjour! Comment allez-vous?' :
+                        selectedLanguage === 'hebrew' ? 'שלום! מה שלומך?' :
+                        'Hello! How are you?';
+        
+        setConversationMessages([{ role: 'assistant', content: greeting }]);
+        
+        const utterance = new SpeechSynthesisUtterance(greeting);
+        utterance.lang = languages[selectedLanguage]?.fullCode || 'en-US';
+        utterance.rate = 0.9;
+        
+        utterance.onend = () => {
+          console.log('Greeting finished, starting to listen...');
+          // Start listening after greeting
+          setTimeout(() => {
+            startConversationListening();
+          }, 1000);
+        };
+        
+        utterance.onerror = (event) => {
+          console.error('Greeting speech error:', event);
+          // Still try to start listening
+          setTimeout(() => {
+            startConversationListening();
+          }, 1000);
+        };
+        
+        synthRef.current.speak(utterance);
+      })
+      .catch((error) => {
+        console.error('Microphone permission error:', error);
+        toast.error('Microphone permission denied. Please allow microphone access and try again.');
+      });
   };
 
   const stopVoiceConversation = () => {
+    console.log('Stopping voice conversation');
     setIsConversationActive(false);
     setIsListeningConversation(false);
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
       } catch (error) {
-        console.error('Stop recognition error:', error);
+        console.log('Stop recognition error:', error);
       }
     }
     synthRef.current.cancel();
     toast.info('Voice conversation ended');
+  };
+
+  // Manual push-to-talk for backup
+  const manualTalk = () => {
+    if (!isConversationActive) return;
+    startConversationListening();
   };
 
   return (
