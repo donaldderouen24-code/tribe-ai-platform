@@ -306,20 +306,46 @@ const LanguageLearning = () => {
   };
 
   const startConversationListening = () => {
-    if (recognitionRef.current && !isListeningConversation) {
-      recognitionRef.current.lang = languages[selectedLanguage]?.code + '-' + languages[selectedLanguage]?.code.toUpperCase();
-      setIsListeningConversation(true);
+    if (!recognitionRef.current) {
+      toast.error('Speech recognition not available');
+      return;
+    }
+
+    // Stop any existing recognition
+    try {
+      recognitionRef.current.stop();
+    } catch (e) {
+      console.log('Stop error (expected):', e);
+    }
+
+    // Wait a bit then start
+    setTimeout(() => {
+      if (!isConversationActive) return;
+
       try {
+        recognitionRef.current.lang = languages[selectedLanguage]?.fullCode || 'en-US';
+        console.log('Starting recognition with lang:', recognitionRef.current.lang);
+        setIsListeningConversation(true);
         recognitionRef.current.start();
+        console.log('Recognition started successfully');
       } catch (error) {
         console.error('Recognition start error:', error);
         setIsListeningConversation(false);
+        toast.error('Could not start voice recognition. Please try again.');
       }
-    }
+    }, 300);
   };
 
   const handleVoiceConversation = async (spokenText) => {
-    if (!spokenText.trim()) return;
+    if (!spokenText.trim()) {
+      console.log('Empty transcript, restarting listening...');
+      if (isConversationActive) {
+        setTimeout(() => startConversationListening(), 500);
+      }
+      return;
+    }
+
+    console.log('Processing spoken text:', spokenText);
 
     // Add user message
     setConversationMessages(prev => [...prev, { role: 'user', content: spokenText }]);
@@ -333,33 +359,50 @@ const LanguageLearning = () => {
       });
 
       const alphaResponse = response.data.response;
+      console.log('Alpha response:', alphaResponse);
       setConversationMessages(prev => [...prev, { role: 'assistant', content: alphaResponse }]);
       
       // Alpha speaks the response in target language
       const utterance = new SpeechSynthesisUtterance(alphaResponse);
-      utterance.lang = languages[selectedLanguage]?.code || 'en-US';
+      utterance.lang = languages[selectedLanguage]?.fullCode || 'en-US';
       utterance.rate = 0.9;
       
+      utterance.onstart = () => {
+        console.log('Alpha started speaking');
+      };
+
       utterance.onend = () => {
+        console.log('Alpha finished speaking');
         setConversationLoading(false);
         // Continue listening if conversation is still active
         if (isConversationActive) {
+          console.log('Restarting listening...');
           setTimeout(() => {
             startConversationListening();
-          }, 500);
+          }, 1000);
         }
       };
 
-      utterance.onerror = () => {
+      utterance.onerror = (event) => {
+        console.error('Speech synthesis error:', event);
         setConversationLoading(false);
         toast.error('Speech synthesis error');
+        // Still try to continue listening
+        if (isConversationActive) {
+          setTimeout(() => startConversationListening(), 1000);
+        }
       };
 
       synthRef.current.speak(utterance);
       
     } catch (error) {
+      console.error('Conversation error:', error);
       toast.error(error.response?.data?.detail || 'Conversation failed');
       setConversationLoading(false);
+      // Retry listening
+      if (isConversationActive) {
+        setTimeout(() => startConversationListening(), 1000);
+      }
     }
   };
 
