@@ -1,0 +1,454 @@
+import { useState, useRef, useEffect } from 'react';
+import axios from 'axios';
+import { toast } from 'sonner';
+import { Globe, BookOpen, Mic, Volume2, Play, Award, Target, MessageCircle, Loader2 } from 'lucide-react';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Input } from './ui/input';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+axios.defaults.withCredentials = true;
+
+const LanguageLearning = () => {
+  const [selectedLanguage, setSelectedLanguage] = useState('spanish');
+  const [selectedLevel, setSelectedLevel] = useState('beginner');
+  const [lessonType, setLessonType] = useState('vocabulary');
+  const [lessonTopic, setLessonTopic] = useState('');
+  const [currentLesson, setCurrentLesson] = useState('');
+  const [lessonLoading, setLessonLoading] = useState(false);
+
+  const [practicePhrase, setPracticePhrase] = useState('');
+  const [practiceFeedback, setPracticeFeedback] = useState('');
+  const [practiceLoading, setPracticeLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [userTranscript, setUserTranscript] = useState('');
+
+  const [conversationMessages, setConversationMessages] = useState([]);
+  const [conversationInput, setConversationInput] = useState('');
+  const [conversationLoading, setConversationLoading] = useState(false);
+
+  const recognitionRef = useRef(null);
+  const synthRef = useRef(window.speechSynthesis);
+
+  const languages = {
+    spanish: { name: 'Spanish', flag: '🇪🇸', code: 'es' },
+    french: { name: 'French', flag: '🇫🇷', code: 'fr' },
+    hebrew: { name: 'Hebrew', flag: '🇮🇱', code: 'he' },
+    english: { name: 'English', flag: '🇺🇸', code: 'en' }
+  };
+
+  // Initialize Speech Recognition
+  useEffect(() => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+
+      recognitionRef.current.onresult = (event) => {
+        const speechResult = event.results[0][0].transcript;
+        setUserTranscript(speechResult);
+        setIsListening(false);
+      };
+
+      recognitionRef.current.onerror = () => {
+        setIsListening(false);
+        toast.error('Voice recognition error');
+      };
+
+      recognitionRef.current.onend = () => {
+        setIsListening(false);
+      };
+    }
+
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      synthRef.current.cancel();
+    };
+  }, []);
+
+  const speakText = (text, lang) => {
+    synthRef.current.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = languages[lang]?.code || 'en-US';
+    utterance.rate = 0.9;
+    synthRef.current.speak(utterance);
+  };
+
+  const startListening = (lang) => {
+    if (recognitionRef.current) {
+      recognitionRef.current.lang = languages[lang]?.code + '-' + languages[lang]?.code.toUpperCase();
+      setUserTranscript('');
+      setIsListening(true);
+      recognitionRef.current.start();
+    }
+  };
+
+  const handleGetLesson = async () => {
+    setLessonLoading(true);
+    try {
+      const response = await axios.post(`${API}/language-learning/lesson`, {
+        language: selectedLanguage,
+        level: selectedLevel,
+        lesson_type: lessonType,
+        topic: lessonTopic || undefined
+      });
+
+      setCurrentLesson(response.data.lesson);
+      toast.success('Lesson loaded! Alpha will teach you now.');
+      
+      // Alpha speaks the lesson
+      speakText(response.data.lesson, selectedLanguage);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to load lesson');
+    } finally {
+      setLessonLoading(false);
+    }
+  };
+
+  const handlePracticePhrase = async () => {
+    if (!practicePhrase.trim()) {
+      toast.error('Please enter a phrase to practice');
+      return;
+    }
+
+    setPracticeLoading(true);
+    try {
+      const response = await axios.post(`${API}/language-learning/practice`, {
+        language: selectedLanguage,
+        phrase: practicePhrase,
+        user_attempt: userTranscript || undefined
+      });
+
+      setPracticeFeedback(response.data.feedback);
+      
+      // Alpha speaks the feedback
+      speakText(response.data.feedback, 'english');
+      
+      if (!userTranscript) {
+        // Also speak the phrase in target language
+        setTimeout(() => {
+          speakText(practicePhrase, selectedLanguage);
+        }, 2000);
+      }
+      
+      setUserTranscript('');
+      toast.success('Alpha is giving you feedback!');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Practice failed');
+    } finally {
+      setPracticeLoading(false);
+    }
+  };
+
+  const handleConversation = async () => {
+    if (!conversationInput.trim()) return;
+
+    const userMessage = conversationInput;
+    setConversationInput('');
+    setConversationMessages(prev => [...prev, { role: 'user', content: userMessage }]);
+    setConversationLoading(true);
+
+    try {
+      const response = await axios.post(`${API}/language-learning/conversation`, {
+        message: userMessage,
+        language: languages[selectedLanguage].code
+      });
+
+      const alphaResponse = response.data.response;
+      setConversationMessages(prev => [...prev, { role: 'assistant', content: alphaResponse }]);
+      
+      // Alpha speaks the response in target language
+      speakText(alphaResponse, selectedLanguage);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Conversation failed');
+    } finally {
+      setConversationLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6" data-testid="language-learning-container">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="w-16 h-16 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-2xl flex items-center justify-center">
+          <Globe className="w-8 h-8 text-emerald-400" />
+        </div>
+        <div>
+          <h2 className="text-3xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+            <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">Language Learning</span>
+          </h2>
+          <p className="text-slate-400 text-sm">Learn with Alpha - Your AI Voice Teacher</p>
+        </div>
+      </div>
+
+      {/* Language & Level Selection */}
+      <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+        <div className="grid md:grid-cols-3 gap-4">
+          <div>
+            <label className="text-sm text-slate-400 mb-2 block">Language</label>
+            <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+              <SelectTrigger className="bg-slate-800 border-slate-600 text-slate-100">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-600">
+                {Object.entries(languages).map(([key, lang]) => (
+                  <SelectItem key={key} value={key}>
+                    {lang.flag} {lang.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <label className="text-sm text-slate-400 mb-2 block">Level</label>
+            <Select value={selectedLevel} onValueChange={setSelectedLevel}>
+              <SelectTrigger className="bg-slate-800 border-slate-600 text-slate-100">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-600">
+                <SelectItem value="beginner">🌱 Beginner</SelectItem>
+                <SelectItem value="intermediate">🌿 Intermediate</SelectItem>
+                <SelectItem value="advanced">🌳 Advanced</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-end">
+            <div className="text-center w-full">
+              <p className="text-xs text-slate-400 mb-1">Learning</p>
+              <p className="text-2xl font-bold text-emerald-400">
+                {languages[selectedLanguage].flag} {languages[selectedLanguage].name}
+              </p>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Main Learning Tabs */}
+      <Tabs defaultValue="lessons" className="w-full">
+        <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1">
+          <TabsTrigger value="lessons" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950">
+            <BookOpen className="w-4 h-4 mr-2" />
+            Lessons
+          </TabsTrigger>
+          <TabsTrigger value="practice" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950">
+            <Mic className="w-4 h-4 mr-2" />
+            Practice
+          </TabsTrigger>
+          <TabsTrigger value="conversation" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950">
+            <MessageCircle className="w-4 h-4 mr-2" />
+            Conversation
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Lessons Tab */}
+        <TabsContent value="lessons" className="space-y-4">
+          <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+            <h3 className="text-xl font-bold text-slate-100 mb-4">Get a Lesson from Alpha</h3>
+            
+            <div className="grid md:grid-cols-2 gap-4 mb-6">
+              <div>
+                <label className="text-sm text-slate-400 mb-2 block">Lesson Type</label>
+                <Select value={lessonType} onValueChange={setLessonType}>
+                  <SelectTrigger className="bg-slate-800 border-slate-600 text-slate-100">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-600">
+                    <SelectItem value="vocabulary">📚 Vocabulary</SelectItem>
+                    <SelectItem value="grammar">📝 Grammar</SelectItem>
+                    <SelectItem value="pronunciation">🗣️ Pronunciation</SelectItem>
+                    <SelectItem value="conversation">💬 Conversation</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="text-sm text-slate-400 mb-2 block">Topic (Optional)</label>
+                <Input
+                  placeholder="e.g., food, travel, greetings..."
+                  value={lessonTopic}
+                  onChange={(e) => setLessonTopic(e.target.value)}
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                />
+              </div>
+            </div>
+
+            <Button
+              onClick={handleGetLesson}
+              disabled={lessonLoading}
+              className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 border-0 w-full py-6"
+            >
+              {lessonLoading ? (
+                <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Loading Lesson...</>
+              ) : (
+                <><Play className="w-5 h-5 mr-2" /> Start Lesson with Alpha</>
+              )}
+            </Button>
+
+            {currentLesson && (
+              <div className="mt-6 bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-sm font-semibold text-emerald-400">Alpha's Lesson:</h4>
+                  <Button
+                    onClick={() => speakText(currentLesson, selectedLanguage)}
+                    size="sm"
+                    variant="outline"
+                    className="border-emerald-500/30 hover:border-emerald-500 text-emerald-400"
+                  >
+                    <Volume2 className="w-4 h-4 mr-1" />
+                    Replay
+                  </Button>
+                </div>
+                <div className="text-slate-300 whitespace-pre-wrap text-sm leading-relaxed">
+                  {currentLesson}
+                </div>
+              </div>
+            )}
+          </Card>
+        </TabsContent>
+
+        {/* Practice Tab */}
+        <TabsContent value="practice" className="space-y-4">
+          <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+            <h3 className="text-xl font-bold text-slate-100 mb-4">Practice with Alpha</h3>
+            <p className="text-slate-400 text-sm mb-6">
+              Enter a phrase, hear Alpha say it, then try to repeat it. Alpha will give you feedback!
+            </p>
+
+            <div className="space-y-4 mb-6">
+              <div>
+                <label className="text-sm text-slate-400 mb-2 block">Phrase to Practice</label>
+                <Input
+                  placeholder={`Enter a phrase in ${languages[selectedLanguage].name}...`}
+                  value={practicePhrase}
+                  onChange={(e) => setPracticePhrase(e.target.value)}
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                />
+              </div>
+
+              <div className="flex gap-3">
+                <Button
+                  onClick={handlePracticePhrase}
+                  disabled={practiceLoading || !practicePhrase.trim()}
+                  className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 border-0 flex-1"
+                >
+                  {practiceLoading ? (
+                    <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Getting Feedback...</>
+                  ) : (
+                    <><Target className="w-5 h-5 mr-2" /> Learn This Phrase</>
+                  )}
+                </Button>
+
+                <Button
+                  onClick={() => startListening(selectedLanguage)}
+                  disabled={isListening || !practicePhrase.trim()}
+                  variant="outline"
+                  className="border-emerald-500/30 hover:border-emerald-500 text-emerald-400"
+                >
+                  <Mic className={`w-5 h-5 ${isListening ? 'animate-pulse' : ''}`} />
+                </Button>
+              </div>
+
+              {userTranscript && (
+                <div className="bg-emerald-950/20 border border-emerald-500/30 rounded-lg p-3">
+                  <p className="text-xs text-emerald-400 mb-1">Your pronunciation:</p>
+                  <p className="text-slate-100 text-sm">{userTranscript}</p>
+                  <Button
+                    onClick={handlePracticePhrase}
+                    disabled={practiceLoading}
+                    size="sm"
+                    className="mt-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950"
+                  >
+                    Get Alpha's Feedback
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {practiceFeedback && (
+              <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                <div className="flex items-center gap-2 mb-3">
+                  <Award className="w-5 h-5 text-emerald-400" />
+                  <h4 className="text-sm font-semibold text-emerald-400">Alpha's Feedback:</h4>
+                </div>
+                <div className="text-slate-300 whitespace-pre-wrap text-sm leading-relaxed">
+                  {practiceFeedback}
+                </div>
+              </div>
+            )}
+          </Card>
+        </TabsContent>
+
+        {/* Conversation Tab */}
+        <TabsContent value="conversation" className="space-y-4">
+          <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+            <h3 className="text-xl font-bold text-slate-100 mb-4">Conversation Practice</h3>
+            <p className="text-slate-400 text-sm mb-6">
+              Have a real conversation with Alpha in {languages[selectedLanguage].name}!
+            </p>
+
+            <div className="h-96 overflow-y-auto mb-6 space-y-4 p-4 bg-slate-950/50 rounded-lg border border-slate-800">
+              {conversationMessages.length === 0 ? (
+                <div className="h-full flex items-center justify-center text-slate-400">
+                  <p>Start a conversation with Alpha in {languages[selectedLanguage].name}...</p>
+                </div>
+              ) : (
+                conversationMessages.map((msg, idx) => (
+                  <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[80%] rounded-lg p-4 ${
+                      msg.role === 'user'
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-slate-950'
+                        : 'bg-slate-800 text-slate-100 border border-slate-700'
+                    }`}>
+                      <p className="text-xs opacity-70 mb-1">{msg.role === 'user' ? 'You' : 'Alpha'}</p>
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+              {conversationLoading && (
+                <div className="flex justify-start">
+                  <div className="bg-slate-800 text-slate-100 border border-slate-700 rounded-lg p-4">
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3">
+              <Input
+                placeholder={`Type in ${languages[selectedLanguage].name}...`}
+                value={conversationInput}
+                onChange={(e) => setConversationInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleConversation();
+                  }
+                }}
+                className="bg-slate-800 border-slate-600 text-slate-100"
+              />
+              <Button
+                onClick={handleConversation}
+                disabled={conversationLoading || !conversationInput.trim()}
+                className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 border-0"
+              >
+                <MessageCircle className="w-5 h-5" />
+              </Button>
+            </div>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default LanguageLearning;
