@@ -180,6 +180,42 @@ const Dashboard = ({ user, onLogout }) => {
     }
   };
 
+  // Share generated image
+  const handleShareImage = async (item) => {
+    const fileName = `tribe-ai-image-${Date.now()}.png`;
+    
+    await shareBase64Image(
+      item.image,
+      fileName,
+      'Tribe AI Generated Image',
+      `Check out this AI-generated image! Prompt: ${item.prompt}`,
+      async () => {
+        // Fallback: download image
+        const response = await fetch(`data:image/png;base64,${item.image}`);
+        const blob = await response.blob();
+        downloadFile(blob, fileName);
+      }
+    );
+  };
+
+  // Share chat conversation
+  const handleShareChat = async () => {
+    if (chatHistory.length === 0) {
+      toast.error('No conversation to share');
+      return;
+    }
+
+    // Format chat history as text
+    const chatText = chatHistory.map(msg => 
+      `${msg.role === 'user' ? 'You' : 'Alpha'}: ${msg.content}`
+    ).join('\n\n');
+
+    await shareText({
+      title: 'Tribe AI Chat Conversation',
+      text: `My conversation with Alpha AI:\n\n${chatText}`,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
       {/* Offline Indicator */}
