@@ -111,6 +111,17 @@ class DebateRequest(BaseModel):
     statement: str
     position: str = "against"  # against or for
 
+class LanguageLessonRequest(BaseModel):
+    language: str  # english, french, hebrew, spanish
+    level: str = "beginner"  # beginner, intermediate, advanced
+    lesson_type: str = "vocabulary"  # vocabulary, grammar, conversation, pronunciation
+    topic: Optional[str] = None
+
+class LanguagePracticeRequest(BaseModel):
+    language: str
+    phrase: str
+    user_attempt: Optional[str] = None
+
 class Conversation(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
