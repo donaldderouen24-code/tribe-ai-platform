@@ -205,7 +205,7 @@ const TribeOffice = () => {
   };
 
   // Create PowerPoint Presentation
-  const createPowerPointPresentation = async () => {
+  const createPowerPointPresentation = async (shouldShare = false) => {
     if (!pptTitle.trim()) {
       toast.error('Please enter a presentation title');
       return;
@@ -222,13 +222,22 @@ const TribeOffice = () => {
         { responseType: 'blob' }
       );
 
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${pptTitle.replace(/\s+/g, '_')}.pptx`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const fileName = `${pptTitle.replace(/\s+/g, '_')}.pptx`;
+      const blob = new Blob([response.data]);
+
+      if (shouldShare) {
+        // Share the presentation
+        await shareFile({
+          title: pptTitle,
+          text: `Check out my presentation created with Tribe Office!`,
+          file: blob,
+          fileName: fileName,
+          onFallback: () => downloadFile(blob, fileName)
+        });
+      } else {
+        // Download the presentation
+        downloadFile(blob, fileName);
+      }
 
       toast.success('PowerPoint presentation created successfully!');
     } catch (error) {
