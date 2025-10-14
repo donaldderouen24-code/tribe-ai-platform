@@ -375,3 +375,10 @@ agent_communication:
     message: "User reported stations STILL not working. Major overhaul completed: 1) Changed ALL URLs from HTTPS to HTTP for better browser compatibility and CORS issues. 2) Switched all SomaFM streams from ice2 to ice1 servers (more stable). 3) Added COUNTRY genre with 4 stations (SomaFM Boot Liquor, KEXP, Radio Paradise, Folk Forward). 4) Replaced problematic streams across ALL genres with simpler MP3 formats instead of AAC/M3U8. 5) Updated Blues stations with better working alternatives. 6) Replaced Arabic streams with more reliable sources (BBC Arabic, Al Jazeera, Monte Carlo). Total genres now: 13 (Pop, Rock, Rap, R&B, Gospel, Israeli, Arabic, Metal, News, Classical, Jazz, Blues, Country) + Search + Favorites. Focus on maximum reliability and compatibility. Ready for thorough testing."
   - agent: "main"
     message: "User reported stations STILL not working. Final optimization: 1) Added OLDIES genre (SomaFM 70s/80s classics, covers, Radio Paradise Rock). 2) Removed ALL problematic streams that use AAC-only or HLS/m3u8 formats. 3) Simplified Israeli stations (removed non-working streams, added SomaFM alternatives). 4) Removed Al Jazeera HLS stream from Arabic. 5) Removed KEXP from Country (AAC-only). 6) Now using ONLY three ultra-reliable sources: SomaFM (ice1 servers), BBC Radio (HTTP MP3), and Radio Paradise (HTTP MP3). Total: 14 genres (Pop, Rock, Rap, R&B, Gospel, Israeli, Arabic, Metal, News, Classical, Jazz, Blues, Country, Oldies). Every single station is now HTTP MP3 format from proven reliable sources. Maximum compatibility achieved."
+- task: Add Continue as Guest functionality
+  implemented: true
+  working: NA
+  file: /app/frontend/src/pages/LandingPage.js
+  priority: high
+  comment: Added guest mode - users can explore without login
+
