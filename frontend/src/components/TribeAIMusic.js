@@ -90,9 +90,15 @@ const TribeAIMusic = () => {
     ],
     country: [
       { name: 'SomaFM - Boot Liquor', url: 'http://ice1.somafm.com/bootliquor-128-mp3', country: 'USA', genre: 'Country/Folk' },
-      { name: 'KEXP Seattle', url: 'http://live-mp3-128.kexp.org/kexp128.mp3', country: 'USA', genre: 'Americana/Country' },
       { name: 'Radio Paradise - Main', url: 'http://stream.radioparadise.com/mp3-128', country: 'USA', genre: 'Eclectic/Country' },
-      { name: 'SomaFM - Folk Forward', url: 'http://ice1.somafm.com/folkfwd-128-mp3', country: 'USA', genre: 'Folk/Country' }
+      { name: 'SomaFM - Folk Forward', url: 'http://ice1.somafm.com/folkfwd-128-mp3', country: 'USA', genre: 'Folk/Country' },
+      { name: 'SomaFM - Suburbs of Goa', url: 'http://ice1.somafm.com/suburbsofgoa-128-mp3', country: 'USA', genre: 'World/Folk' }
+    ],
+    oldies: [
+      { name: 'SomaFM - Left Coast 70s', url: 'http://ice1.somafm.com/seventies-128-mp3', country: 'USA', genre: '1970s Classics' },
+      { name: 'SomaFM - Underground 80s', url: 'http://ice1.somafm.com/u80s-128-mp3', country: 'USA', genre: '1980s Classics' },
+      { name: 'SomaFM - Covers', url: 'http://ice1.somafm.com/covers-128-mp3', country: 'USA', genre: 'Classic Cover Songs' },
+      { name: 'Radio Paradise - Rock', url: 'http://stream.radioparadise.com/rock-128', country: 'USA', genre: 'Classic Rock' }
     ]
   };
 
