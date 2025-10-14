@@ -384,6 +384,11 @@ const Dashboard = ({ user, onLogout }) => {
           <TabsContent value="language" data-testid="language-panel">
             <LanguageLearning />
           </TabsContent>
+
+          {/* Tribe AI Music Tab */}
+          <TabsContent value="music" data-testid="music-panel">
+            <TribeAIMusic />
+          </TabsContent>
         </Tabs>
       </main>
     </div>
