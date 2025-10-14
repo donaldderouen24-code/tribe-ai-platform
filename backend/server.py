@@ -1269,7 +1269,8 @@ Required information to collect:
 
 Continue the conversation naturally."""
 
-        response = chat.send_user_message(prompt)
+        user_msg = UserMessage(text=prompt)
+        response = await chat.send_message(user_msg)
         
         # Check if form is complete
         completed = "FORM_COMPLETE" in response
