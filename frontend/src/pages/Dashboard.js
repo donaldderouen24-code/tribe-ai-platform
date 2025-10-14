@@ -626,37 +626,51 @@ const Dashboard = ({ user, onLogout }) => {
 
           {/* Critical Thinking Tab */}
           <TabsContent value="critical" data-testid="critical-panel">
-            <CriticalThinking />
+            <Suspense fallback={<TabLoader />}>
+              <CriticalThinking />
+            </Suspense>
           </TabsContent>
 
           {/* Alpha Voice Assistant Tab */}
           <TabsContent value="voice" data-testid="voice-panel">
-            <AlphaVoice />
+            <Suspense fallback={<TabLoader />}>
+              <AlphaVoice />
+            </Suspense>
           </TabsContent>
 
           {/* Language Learning Tab */}
           <TabsContent value="language" data-testid="language-panel">
-            <LanguageLearning />
+            <Suspense fallback={<TabLoader />}>
+              <LanguageLearning />
+            </Suspense>
           </TabsContent>
 
           {/* Tribe AI Music Tab */}
           <TabsContent value="music" data-testid="music-panel">
-            <TribeAIMusic />
+            <Suspense fallback={<TabLoader />}>
+              <TribeAIMusic />
+            </Suspense>
           </TabsContent>
 
           {/* Law Library Tab */}
           <TabsContent value="law" data-testid="law-panel">
-            <LawLibrary />
+            <Suspense fallback={<TabLoader />}>
+              <LawLibrary />
+            </Suspense>
           </TabsContent>
 
           {/* Tribe Office Tab */}
           <TabsContent value="office" data-testid="office-panel">
-            <TribeOffice />
+            <Suspense fallback={<TabLoader />}>
+              <TribeOffice />
+            </Suspense>
           </TabsContent>
 
           {/* Tribe Studio Tab */}
           <TabsContent value="studio" data-testid="studio-panel">
-            <TribeStudio />
+            <Suspense fallback={<TabLoader />}>
+              <TribeStudio />
+            </Suspense>
           </TabsContent>
         </Tabs>
       </main>
