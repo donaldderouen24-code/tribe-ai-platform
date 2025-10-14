@@ -49,6 +49,7 @@ const Dashboard = ({ user, onLogout }) => {
     setChatMessage('');
     setChatHistory(prev => [...prev, { role: 'user', content: userMessage }]);
     setChatLoading(true);
+    setIsTyping(true);
 
     try {
       const response = await axios.post(`${API}/chat`, {
@@ -66,7 +67,45 @@ const Dashboard = ({ user, onLogout }) => {
       toast.error(error.response?.data?.detail || 'Failed to send message');
     } finally {
       setChatLoading(false);
+      setIsTyping(false);
     }
+  };
+
+  // Handle Voice Input for Chat
+  const handleVoiceInput = () => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      toast.error('Speech recognition not supported in this browser');
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      setIsRecording(true);
+      toast.info('🎤 Listening...');
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setChatMessage(transcript);
+      toast.success('Voice recognized!');
+    };
+
+    recognition.onerror = (event) => {
+      setIsRecording(false);
+      toast.error('Voice recognition error: ' + event.error);
+    };
+
+    recognition.onend = () => {
+      setIsRecording(false);
+    };
+
+    recognition.start();
   };
 
   // Handle Image Generation
