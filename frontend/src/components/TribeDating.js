@@ -592,12 +592,26 @@ const TribeDating = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {profiles.map(profile => (
               <Card key={profile.user_id} className="bg-slate-900/50 border-slate-700/50 overflow-hidden hover:border-pink-500/30 transition-all">
-                <div className="h-48 bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center">
-                  <Avatar className="w-32 h-32">
+                <div 
+                  className="h-48 flex items-center justify-center relative"
+                  style={{
+                    backgroundImage: `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), url(${getRandomCoupleImage(profile.religious_section)})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center'
+                  }}
+                >
+                  <Avatar className="w-32 h-32 border-4 border-white/20">
                     <AvatarFallback className="bg-gradient-to-br from-pink-500 to-red-500 text-white text-4xl">
                       {profile.display_name.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
+                  {/* Online indicator (random) */}
+                  {Math.random() > 0.7 && (
+                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                      <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                      Online
+                    </div>
+                  )}
                 </div>
                 <div className="p-4 space-y-3">
                   <div>
