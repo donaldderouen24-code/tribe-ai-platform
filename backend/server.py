@@ -2140,7 +2140,27 @@ async def create_dating_group(request: CreateGroupRequest, user_email: str = Coo
         if not user_email:
             raise HTTPException(status_code=401, detail="Not authenticated")
         
-
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        group_data = {
+            "id": str(uuid.uuid4()),
+            "creator_id": my_profile["user_id"],
+            "members": [my_profile["user_id"]],
+            "moderators": [my_profile["user_id"]],
+            **request.dict(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "is_active": True
+        }
+        
+        await db.dating_groups.insert_one(group_data)
+        
+        return {"message": "Group created", "group_id": group_data["id"]}
+        
+    except Exception as e:
+        logger.error(f"Create group error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 # ==========================================
 # TRIBE TV - Complete Video Platform
