@@ -128,16 +128,57 @@ const TribeDating = () => {
 
   const createProfile = async (e) => {
     e.preventDefault();
+    
+    // Validation
+    if (!profileForm.display_name.trim()) {
+      toast.error('Please enter your display name');
+      return;
+    }
+    if (!profileForm.age || profileForm.age < 18) {
+      toast.error('You must be 18 or older to join');
+      return;
+    }
+    if (!profileForm.gender) {
+      toast.error('Please select your gender');
+      return;
+    }
+    if (profileForm.looking_for.length === 0) {
+      toast.error('Please select who you are looking for');
+      return;
+    }
+    if (!profileForm.city.trim()) {
+      toast.error('Please enter your city');
+      return;
+    }
+    if (!profileForm.country.trim()) {
+      toast.error('Please enter your country');
+      return;
+    }
+    if (!profileForm.bio.trim() || profileForm.bio.trim().length < 20) {
+      toast.error('Please write a bio (at least 20 characters)');
+      return;
+    }
+    
     setLoading(true);
     try {
-      await axios.post(`${API}/dating/profile`, {
+      const response = await axios.post(`${API}/dating/profile`, {
         ...profileForm,
         age: parseInt(profileForm.age)
+      }, {
+        withCredentials: true
       });
-      toast.success('Profile created! Welcome to Tribe Dating!');
+      
+      toast.success('🎉 Profile created! Welcome to Tribe Dating!');
       await checkProfile();
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to create profile');
+      console.error('Create profile error:', error);
+      const errorMsg = error.response?.data?.detail || error.message || 'Failed to create profile';
+      toast.error(errorMsg);
+      
+      // If authentication error, show helpful message
+      if (error.response?.status === 401) {
+        toast.error('Please login or use Guest mode first');
+      }
     } finally {
       setLoading(false);
     }
