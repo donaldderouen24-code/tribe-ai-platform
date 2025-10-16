@@ -402,13 +402,13 @@ const TribeTV = () => {
                 <div className="flex items-center justify-between bg-slate-800/50 p-4 rounded-lg">
                   <div 
                     className="flex items-center gap-3 cursor-pointer hover:opacity-80"
-                    onClick={() => loadChannel(selectedVideo.channel_id)}
+                    onClick={() => loadChannel(selectedVideo?.channel_id)}
                   >
                     <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                      {selectedVideo.uploader_name.charAt(0)}
+                      {selectedVideo?.uploader_name?.charAt(0) || 'U'}
                     </div>
                     <div>
-                      <p className="font-semibold text-slate-100">{selectedVideo.uploader_name}</p>
+                      <p className="font-semibold text-slate-100">{selectedVideo?.uploader_name || 'Unknown User'}</p>
                       <p className="text-xs text-slate-400">Click to view channel</p>
                     </div>
                   </div>
