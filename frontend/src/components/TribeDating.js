@@ -216,7 +216,9 @@ const TribeDating = () => {
 
   const loadMatches = async () => {
     try {
-      const response = await axios.get(`${API}/dating/matches`);
+      const response = await axios.get(`${API}/dating/matches`, {
+        withCredentials: true
+      });
       setMatches(response.data.matches || []);
     } catch (error) {
       console.error('Load matches error:', error);
