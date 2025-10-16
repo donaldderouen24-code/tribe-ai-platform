@@ -1789,12 +1789,24 @@ async def create_dating_profile(request: CreateDatingProfileRequest, user_email:
     """Create or update dating profile"""
     try:
         if not user_email:
-            raise HTTPException(status_code=401, detail="Not authenticated")
-        
-        # Get user ID from email
-        user = await db.users.find_one({"email": user_email})
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found")
+            # For guest users, create a temporary user
+            user_email = f"guest_{str(uuid.uuid4())[:8]}@tribe.dating"
+            user_id = str(uuid.uuid4())
+            
+            # Create a guest user in database
+            guest_user = {
+                "id": user_id,
+                "email": user_email,
+                "name": request.display_name,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.users.insert_one(guest_user)
+        else:
+            # Get user ID from email
+            user = await db.users.find_one({"email": user_email})
+            if not user:
+                raise HTTPException(status_code=404, detail="User not found")
+            user_id = user["id"]
         
         # Check if profile already exists
         existing_profile = await db.dating_profiles.find_one({"user_id": user["id"]})
