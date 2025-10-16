@@ -1874,13 +1874,10 @@ async def get_my_dating_profile(user_email: str = Cookie(None)):
 async def search_dating_profiles(request: SearchProfilesRequest, user_email: str = Cookie(None)):
     """Search and filter dating profiles"""
     try:
-        if not user_email:
-            raise HTTPException(status_code=401, detail="Not authenticated")
-        
-        # Get current user's profile
-        my_profile = await db.dating_profiles.find_one({"email": user_email})
-        if not my_profile:
-            raise HTTPException(status_code=404, detail="Create your profile first")
+        # Get current user's profile if logged in
+        my_profile = None
+        if user_email:
+            my_profile = await db.dating_profiles.find_one({"email": user_email})
         
         # Build query
         query = {"is_active": True, "user_id": {"$ne": my_profile["user_id"]}}
