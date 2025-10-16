@@ -21,6 +21,8 @@ const LawLibrary = lazy(() => import('../components/LawLibrary'));
 const TribeOffice = lazy(() => import('../components/TribeOffice'));
 const TribeStudio = lazy(() => import('../components/TribeStudio'));
 const TribeDating = lazy(() => import('../components/TribeDating'));
+const TribeTV = lazy(() => import('../components/TribeTV'));
+const HelpBot = lazy(() => import('../components/HelpBot'));
 
 // Loading component for lazy-loaded tabs
 const TabLoader = () => (
