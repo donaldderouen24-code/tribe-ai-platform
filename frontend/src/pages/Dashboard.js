@@ -677,6 +677,13 @@ const Dashboard = ({ user, onLogout }) => {
               <TribeStudio />
             </Suspense>
           </TabsContent>
+
+          {/* Tribe Dating Tab */}
+          <TabsContent value="dating" data-testid="dating-panel">
+            <Suspense fallback={<TabLoader />}>
+              <TribeDating />
+            </Suspense>
+          </TabsContent>
         </Tabs>
       </main>
     </div>
