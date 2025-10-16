@@ -2150,7 +2150,17 @@ async def create_dating_group(request: CreateGroupRequest, user_email: str = Coo
             "members": [my_profile["user_id"]],
             "moderators": [my_profile["user_id"]],
             **request.dict(),
-
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "is_active": True
+        }
+        
+        await db.dating_groups.insert_one(group_data)
+        
+        return {"message": "Group created", "group_id": group_data["id"]}
+        
+    except Exception as e:
+        logger.error(f"Create group error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 # YouTube API Integration
 try:
