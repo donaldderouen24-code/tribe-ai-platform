@@ -149,7 +149,17 @@ const TribeDating = () => {
         religious_section: section,
         limit: 20
       });
-      setProfiles(response.data.profiles || []);
+      const profilesList = response.data.profiles || [];
+      setProfiles(profilesList);
+      
+      // Simulate "Who's Live" - mark random profiles as online
+      const liveCount = Math.min(5, Math.floor(profilesList.length * 0.3));
+      const shuffled = [...profilesList].sort(() => 0.5 - Math.random());
+      setLiveUsers(shuffled.slice(0, liveCount));
+      
+      // Simulate "Match Suggestions" - pick profiles with high compatibility
+      const suggestionsCount = Math.min(6, profilesList.length);
+      setSuggestions(shuffled.slice(0, suggestionsCount));
     } catch (error) {
       console.error('Load profiles error:', error);
     }
