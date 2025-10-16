@@ -1809,10 +1809,10 @@ async def create_dating_profile(request: CreateDatingProfileRequest, user_email:
             user_id = user["id"]
         
         # Check if profile already exists
-        existing_profile = await db.dating_profiles.find_one({"user_id": user["id"]})
+        existing_profile = await db.dating_profiles.find_one({"user_id": user_id})
         
         profile_data = {
-            "user_id": user["id"],
+            "user_id": user_id,
             "email": user_email,
             **request.dict(),
             "updated_at": datetime.now(timezone.utc).isoformat(),
@@ -1822,7 +1822,7 @@ async def create_dating_profile(request: CreateDatingProfileRequest, user_email:
         if existing_profile:
             # Update existing profile
             await db.dating_profiles.update_one(
-                {"user_id": user["id"]},
+                {"user_id": user_id},
                 {"$set": profile_data}
             )
             message = "Profile updated successfully"
@@ -1842,7 +1842,9 @@ async def create_dating_profile(request: CreateDatingProfileRequest, user_email:
             await db.dating_profiles.insert_one(profile_data)
             message = "Profile created successfully"
         
-        return {"message": message, "profile": profile_data}
+        # Set cookie for guest users
+        response_data = {"message": message, "profile": profile_data, "user_email": user_email}
+        return response_data
         
     except Exception as e:
         logger.error(f"Create dating profile error: {str(e)}")
