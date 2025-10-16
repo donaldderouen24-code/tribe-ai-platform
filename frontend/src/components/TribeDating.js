@@ -195,6 +195,8 @@ const TribeDating = () => {
       const response = await axios.post(`${API}/dating/search`, {
         religious_section: section,
         limit: 20
+      }, {
+        withCredentials: true
       });
       const profilesList = response.data.profiles || [];
       setProfiles(profilesList);
