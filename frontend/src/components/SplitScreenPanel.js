@@ -17,13 +17,13 @@ const TabLoader = () => (
   </div>
 );
 
-const SplitScreenPanel = ({ tabValue }) => {
+const SplitScreenPanel = ({ tabValue, audioEnabled = true }) => {
   const renderContent = () => {
     switch (tabValue) {
       case 'music':
         return (
           <Suspense fallback={<TabLoader />}>
-            <TribeAIMusic />
+            <TribeAIMusic audioEnabled={audioEnabled} />
           </Suspense>
         );
       case 'studio':
