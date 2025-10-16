@@ -97,11 +97,44 @@ const TribeTV = () => {
 
   const handleLike = async (videoId) => {
     try {
-      await axios.post(`${API}/tv/like/${videoId}`, {}, { withCredentials: true });
-      toast.success('Liked!');
+      const response = await axios.post(`${API}/tv/like/${videoId}`, {}, { withCredentials: true });
+      setUserLiked(response.data.liked);
+      toast.success(response.data.liked ? 'Liked!' : 'Like removed');
+      if (selectedVideo) {
+        setSelectedVideo({
+          ...selectedVideo,
+          likes: selectedVideo.likes + (response.data.liked ? 1 : -1)
+        });
+      }
       loadVideos();
     } catch (error) {
-      toast.error('Failed to like');
+      toast.error(error.response?.data?.detail || 'Failed to like');
+    }
+  };
+
+  const handleSubscribe = async (channelId) => {
+    try {
+      const response = await axios.post(`${API}/tv/subscribe/${channelId}`, {}, { withCredentials: true });
+      setIsSubscribed(response.data.subscribed);
+      toast.success(response.data.subscribed ? 'Subscribed!' : 'Unsubscribed');
+      if (selectedChannel) {
+        setSelectedChannel({
+          ...selectedChannel,
+          subscribers: selectedChannel.subscribers + (response.data.subscribed ? 1 : -1)
+        });
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to subscribe');
+    }
+  };
+
+  const loadChannel = async (channelId) => {
+    try {
+      const response = await axios.get(`${API}/tv/channel/${channelId}`, { withCredentials: true });
+      setSelectedChannel(response.data.channel);
+      setIsSubscribed(response.data.channel.is_subscribed);
+    } catch (error) {
+      console.error('Load channel error:', error);
     }
   };
 
