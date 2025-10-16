@@ -520,7 +520,7 @@ const TribeTV = () => {
                       )}
                       {video.source !== 'youtube' && (
                         <span className="flex items-center gap-1">
-                          <MessageSqule className="w-3 h-3" />
+                          <MessageSquare className="w-3 h-3" />
                           {video.comments_count || 0}
                         </span>
                       )}
