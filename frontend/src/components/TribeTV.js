@@ -1,0 +1,396 @@
+import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
+import { Play, Upload, ThumbsUp, MessageSquare, Eye, Search, Radio } from 'lucide-react';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const TribeTV = () => {
+  const [videos, setVideos] = useState([]);
+  const [selectedVideo, setSelectedVideo] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [newComment, setNewComment] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [uploading, setUploading] = useState(false);
+
+  // Upload form state
+  const [uploadForm, setUploadForm] = useState({
+    title: '',
+    description: '',
+    category: 'comedy',
+    file: null
+  });
+
+  const categories = [
+    { id: 'all', name: 'All Videos', icon: '📺' },
+    { id: 'drama', name: 'Drama', icon: '🎭' },
+    { id: 'comedy', name: 'Comedy', icon: '😂' },
+    { id: 'action', name: 'Action', icon: '💥' },
+    { id: 'kids', name: 'Kids', icon: '👶' },
+    { id: 'sports', name: 'Sports', icon: '⚽' },
+    { id: 'political', name: 'Political', icon: '🗳️' },
+    { id: 'news', name: 'News', icon: '📰' }
+  ];
+
+  useEffect(() => {
+    loadVideos();
+  }, [activeCategory]);
+
+  const loadVideos = async () => {
+    try {
+      const params = activeCategory !== 'all' ? { category: activeCategory } : {};
+      const response = await axios.get(`${API}/tv/videos`, { params });
+      setVideos(response.data.videos || []);
+    } catch (error) {
+      console.error('Load videos error:', error);
+    }
+  };
+
+  const handleUpload = async (e) => {
+    e.preventDefault();
+    
+    if (!uploadForm.file) {
+      toast.error('Please select a video file');
+      return;
+    }
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('title', uploadForm.title);
+    formData.append('description', uploadForm.description);
+    formData.append('category', uploadForm.category);
+    formData.append('file', uploadForm.file);
+
+    try {
+      await axios.post(`${API}/tv/upload`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        withCredentials: true
+      });
+      toast.success('Video uploaded successfully!');
+      setUploadForm({ title: '', description: '', category: 'comedy', file: null });
+      loadVideos();
+    } catch (error) {
+      toast.error('Failed to upload video');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const loadComments = async (videoId) => {
+    try {
+      const response = await axios.get(`${API}/tv/comments/${videoId}`);
+      setComments(response.data.comments || []);
+    } catch (error) {
+      console.error('Load comments error:', error);
+    }
+  };
+
+  const handleLike = async (videoId) => {
+    try {
+      await axios.post(`${API}/tv/like/${videoId}`, {}, { withCredentials: true });
+      toast.success('Liked!');
+      loadVideos();
+    } catch (error) {
+      toast.error('Failed to like');
+    }
+  };
+
+  const handleComment = async () => {
+    if (!newComment.trim() || !selectedVideo) return;
+
+    try {
+      await axios.post(`${API}/tv/comment`, {
+        video_id: selectedVideo.id,
+        comment: newComment
+      }, { withCredentials: true });
+      setNewComment('');
+      loadComments(selectedVideo.id);
+      toast.success('Comment added!');
+    } catch (error) {
+      toast.error('Failed to add comment');
+    }
+  };
+
+  const handleSearch = async () => {
+    if (!searchQuery.trim()) {
+      loadVideos();
+      return;
+    }
+
+    try {
+      const response = await axios.get(`${API}/tv/videos`, {
+        params: { search: searchQuery }
+      });
+      setVideos(response.data.videos || []);
+    } catch (error) {
+      console.error('Search error:', error);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-16 h-16 bg-gradient-to-br from-red-500/20 to-pink-500/20 rounded-2xl flex items-center justify-center">
+            <Play className="w-8 h-8 text-red-400" />
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+              <span className="bg-gradient-to-r from-red-400 to-pink-400 bg-clip-text text-transparent">Tribe</span>{' '}
+              <span className="text-slate-200">TV</span>
+            </h2>
+            <p className="text-slate-400 text-sm">Watch, Upload & Go Live</p>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="flex gap-2 flex-1 max-w-md ml-6">
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+            placeholder="Search videos..."
+            className="bg-slate-800 border-slate-600 text-slate-100"
+          />
+          <Button onClick={handleSearch} className="bg-red-500 hover:bg-red-600">
+            <Search className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div className="flex gap-2 overflow-x-auto pb-2">
+        {categories.map(cat => (
+          <button
+            key={cat.id}
+            onClick={() => setActiveCategory(cat.id)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 transition-all whitespace-nowrap ${
+              activeCategory === cat.id
+                ? 'border-red-500 bg-gradient-to-r from-red-500 to-pink-500 text-white'
+                : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:border-red-500/50'
+            }`}
+          >
+            <span className="text-lg">{cat.icon}</span>
+            <span className="text-sm font-semibold">{cat.name}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Main Content */}
+      <Tabs defaultValue="browse" className="w-full">
+        <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1">
+          <TabsTrigger value="browse" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-pink-500">
+            <Play className="w-4 h-4 mr-2" />
+            Browse
+          </TabsTrigger>
+          <TabsTrigger value="upload" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-pink-500">
+            <Upload className="w-4 h-4 mr-2" />
+            Upload
+          </TabsTrigger>
+          <TabsTrigger value="live" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500 data-[state=active]:to-pink-500">
+            <Radio className="w-4 h-4 mr-2" />
+            Go Live
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Browse Tab */}
+        <TabsContent value="browse" className="space-y-4">
+          {selectedVideo ? (
+            <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+              <Button onClick={() => setSelectedVideo(null)} variant="outline" className="mb-4">
+                ← Back to videos
+              </Button>
+              
+              {/* Video Player */}
+              <video
+                src={`${API}/tv/stream/${selectedVideo.id}`}
+                controls
+                autoPlay
+                className="w-full rounded-lg mb-4"
+              />
+
+              {/* Video Info */}
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-2xl font-bold text-slate-100">{selectedVideo.title}</h3>
+                  <p className="text-slate-400 text-sm">
+                    {selectedVideo.uploader_name} • {selectedVideo.views} views
+                  </p>
+                </div>
+
+                <div className="flex gap-4">
+                  <Button onClick={() => handleLike(selectedVideo.id)} variant="outline" className="flex items-center gap-2">
+                    <ThumbsUp className="w-4 h-4" />
+                    {selectedVideo.likes} Likes
+                  </Button>
+                  <Button variant="outline" className="flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" />
+                    {selectedVideo.comments_count} Comments
+                  </Button>
+                </div>
+
+                <p className="text-slate-300">{selectedVideo.description}</p>
+
+                {/* Comments Section */}
+                <div className="border-t border-slate-700 pt-4">
+                  <h4 className="font-bold text-slate-100 mb-4">Comments</h4>
+                  
+                  <div className="flex gap-2 mb-4">
+                    <Input
+                      value={newComment}
+                      onChange={(e) => setNewComment(e.target.value)}
+                      placeholder="Add a comment..."
+                      className="bg-slate-800 border-slate-600 text-slate-100"
+                    />
+                    <Button onClick={handleComment} className="bg-red-500 hover:bg-red-600">
+                      Post
+                    </Button>
+                  </div>
+
+                  <div className="space-y-3">
+                    {comments.map(comment => (
+                      <div key={comment.id} className="bg-slate-800/50 p-3 rounded-lg">
+                        <p className="text-sm font-semibold text-slate-200">{comment.user_name}</p>
+                        <p className="text-sm text-slate-300 mt-1">{comment.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {videos.map(video => (
+                <Card
+                  key={video.id}
+                  className="bg-slate-900/50 border-slate-700/50 overflow-hidden hover:border-red-500/50 transition-all cursor-pointer"
+                  onClick={() => {
+                    setSelectedVideo(video);
+                    loadComments(video.id);
+                  }}
+                >
+                  <div className="h-48 bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center relative">
+                    <Play className="w-16 h-16 text-white/60" />
+                    <div className="absolute bottom-2 right-2 bg-black/80 px-2 py-1 rounded text-xs text-white">
+                      {Math.floor(video.duration / 60)}:{(video.duration % 60).toString().padStart(2, '0')}
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-bold text-slate-100 line-clamp-2">{video.title}</h3>
+                    <p className="text-xs text-slate-400 mt-1">{video.uploader_name}</p>
+                    <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
+                      <span className="flex items-center gap-1">
+                        <Eye className="w-3 h-3" />
+                        {video.views}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <ThumbsUp className="w-3 h-3" />
+                        {video.likes}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <MessageSquare className="w-3 h-3" />
+                        {video.comments_count}
+                      </span>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {videos.length === 0 && !selectedVideo && (
+            <Card className="bg-slate-900/50 border-slate-700/50 p-12 text-center">
+              <Play className="w-16 h-16 mx-auto mb-4 text-slate-600" />
+              <p className="text-slate-400">No videos found. Be the first to upload!</p>
+            </Card>
+          )}
+        </TabsContent>
+
+        {/* Upload Tab */}
+        <TabsContent value="upload">
+          <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+            <h3 className="text-2xl font-bold text-slate-100 mb-6">Upload Your Video</h3>
+            
+            <form onSubmit={handleUpload} className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Video Title</label>
+                <Input
+                  required
+                  value={uploadForm.title}
+                  onChange={(e) => setUploadForm({...uploadForm, title: e.target.value})}
+                  placeholder="Enter video title"
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Description</label>
+                <Textarea
+                  required
+                  value={uploadForm.description}
+                  onChange={(e) => setUploadForm({...uploadForm, description: e.target.value})}
+                  placeholder="Describe your video"
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                  rows={4}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Category</label>
+                <select
+                  value={uploadForm.category}
+                  onChange={(e) => setUploadForm({...uploadForm, category: e.target.value})}
+                  className="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-slate-100"
+                >
+                  {categories.filter(c => c.id !== 'all').map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Video File</label>
+                <input
+                  type="file"
+                  accept="video/*"
+                  onChange={(e) => setUploadForm({...uploadForm, file: e.target.files[0]})}
+                  className="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 text-slate-100"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                disabled={uploading}
+                className="w-full bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white py-6"
+              >
+                {uploading ? 'Uploading...' : 'Upload Video'}
+              </Button>
+            </form>
+          </Card>
+        </TabsContent>
+
+        {/* Go Live Tab */}
+        <TabsContent value="live">
+          <Card className="bg-slate-900/50 border-slate-700/50 p-12 text-center">
+            <Radio className="w-16 h-16 mx-auto mb-4 text-red-400 animate-pulse" />
+            <h3 className="text-2xl font-bold text-slate-100 mb-2">Go Live Feature</h3>
+            <p className="text-slate-400 mb-6">Start live streaming coming soon!</p>
+            <Button className="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600">
+              Coming Soon
+            </Button>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default TribeTV;
