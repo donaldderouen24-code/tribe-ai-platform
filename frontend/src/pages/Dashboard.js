@@ -41,6 +41,9 @@ axios.defaults.withCredentials = true;
 
 const Dashboard = ({ user, onLogout }) => {
   const [activeTab, setActiveTab] = useState('chat');
+  const [splitScreenMode, setSplitScreenMode] = useState(false);
+  const [leftTab, setLeftTab] = useState('chat');
+  const [rightTab, setRightTab] = useState('music');
   
   // Chat state
   const [chatModel, setChatModel] = useState('gpt-5');
