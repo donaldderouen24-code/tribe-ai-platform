@@ -282,6 +282,8 @@ const TribeDating = () => {
       await axios.post(`${API}/dating/messages/send`, {
         receiver_id: selectedMatch.profile.user_id,
         message: messageText
+      }, {
+        withCredentials: true
       });
       setMessageText('');
       loadConversation(selectedMatch.profile.user_id);
