@@ -845,6 +845,199 @@ const Dashboard = ({ user, onLogout }) => {
               <HelpBot />
             </Suspense>
           </TabsContent>
+
+          {/* Translation Tab */}
+          <TabsContent value="translate" data-testid="translate-panel">
+            <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+              <h2 className="text-2xl font-bold text-slate-100 mb-6" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+                <span className="bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent">AI</span> Translation
+              </h2>
+              
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Input */}
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm text-slate-400">Target Language</label>
+                    <Select value={translationLanguage} onValueChange={setTranslationLanguage}>
+                      <SelectTrigger className="w-full bg-slate-800 border-slate-600 text-slate-100">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-800 border-slate-600">
+                        <SelectItem value="es">Spanish</SelectItem>
+                        <SelectItem value="fr">French</SelectItem>
+                        <SelectItem value="de">German</SelectItem>
+                        <SelectItem value="it">Italian</SelectItem>
+                        <SelectItem value="pt">Portuguese</SelectItem>
+                        <SelectItem value="ru">Russian</SelectItem>
+                        <SelectItem value="ja">Japanese</SelectItem>
+                        <SelectItem value="ko">Korean</SelectItem>
+                        <SelectItem value="zh">Chinese</SelectItem>
+                        <SelectItem value="ar">Arabic</SelectItem>
+                        <SelectItem value="he">Hebrew</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="text-sm text-slate-400">Text to Translate</label>
+                    <Textarea 
+                      placeholder="Enter text to translate..."
+                      value={translationText}
+                      onChange={(e) => setTranslationText(e.target.value)}
+                      className="bg-slate-800 border-slate-600 text-slate-100 placeholder:text-slate-400 h-64"
+                      data-testid="translation-input"
+                    />
+                  </div>
+                  
+                  <Button 
+                    onClick={handleTranslation}
+                    disabled={translationLoading || !translationText.trim()}
+                    className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white border-0 w-full py-6"
+                    data-testid="translate-btn"
+                  >
+                    {translationLoading ? (
+                      <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Translating...</>
+                    ) : (
+                      <><Globe className="w-5 h-5 mr-2" /> Translate</>
+                    )}
+                  </Button>
+                </div>
+                
+                {/* Output */}
+                <div className="space-y-4">
+                  <label className="text-sm text-slate-400">Translation Result</label>
+                  <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800 h-80 overflow-auto" data-testid="translation-output">
+                    {translationResult ? (
+                      <p className="text-slate-100 whitespace-pre-wrap">{translationResult}</p>
+                    ) : (
+                      <div className="h-full flex items-center justify-center text-slate-400">
+                        <p>Translation will appear here...</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* User Stats Tab */}
+          <TabsContent value="stats" data-testid="stats-panel">
+            <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+                  <span className="bg-gradient-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent">Usage</span> Statistics
+                </h2>
+                <Button
+                  onClick={fetchUserStats}
+                  disabled={statsLoading}
+                  variant="outline"
+                  size="sm"
+                  className="border-cyan-500/30 hover:border-cyan-500 text-cyan-400"
+                >
+                  {statsLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                  Refresh
+                </Button>
+              </div>
+              
+              {!userStats && !statsLoading && (
+                <div className="text-center py-12">
+                  <BarChart3 className="w-16 h-16 mx-auto mb-4 text-slate-600" />
+                  <p className="text-slate-400 mb-4">Click refresh to load your statistics</p>
+                </div>
+              )}
+
+              {statsLoading && (
+                <div className="text-center py-12">
+                  <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-cyan-400" />
+                  <p className="text-slate-400">Loading statistics...</p>
+                </div>
+              )}
+
+              {userStats && (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {/* Total Chats */}
+                  <Card className="bg-slate-800/50 border-slate-700/50 p-6">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-teal-500 rounded-lg flex items-center justify-center">
+                        <MessageSquare className="w-6 h-6 text-slate-950" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-400">Total Chats</p>
+                        <p className="text-2xl font-bold text-slate-100">{userStats.total_chats || 0}</p>
+                      </div>
+                    </div>
+                  </Card>
+
+                  {/* Total Images */}
+                  <Card className="bg-slate-800/50 border-slate-700/50 p-6">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg flex items-center justify-center">
+                        <Image className="w-6 h-6 text-slate-950" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-400">Images Generated</p>
+                        <p className="text-2xl font-bold text-slate-100">{userStats.total_images || 0}</p>
+                      </div>
+                    </div>
+                  </Card>
+
+                  {/* Total Code Assists */}
+                  <Card className="bg-slate-800/50 border-slate-700/50 p-6">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-lg flex items-center justify-center">
+                        <Code className="w-6 h-6 text-slate-950" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-400">Code Assists</p>
+                        <p className="text-2xl font-bold text-slate-100">{userStats.total_code || 0}</p>
+                      </div>
+                    </div>
+                  </Card>
+
+                  {/* Member Since */}
+                  <Card className="bg-slate-800/50 border-slate-700/50 p-6">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-lg flex items-center justify-center">
+                        <Sparkles className="w-6 h-6 text-slate-950" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-400">Member Since</p>
+                        <p className="text-lg font-bold text-slate-100">
+                          {userStats.member_since ? new Date(userStats.member_since).toLocaleDateString() : 'N/A'}
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+
+                  {/* Most Used Model */}
+                  <Card className="bg-slate-800/50 border-slate-700/50 p-6">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg flex items-center justify-center">
+                        <Brain className="w-6 h-6 text-slate-950" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-400">Favorite Model</p>
+                        <p className="text-lg font-bold text-slate-100">{userStats.most_used_model || 'N/A'}</p>
+                      </div>
+                    </div>
+                  </Card>
+
+                  {/* Total Sessions */}
+                  <Card className="bg-slate-800/50 border-slate-700/50 p-6">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-pink-400 to-purple-500 rounded-lg flex items-center justify-center">
+                        <BarChart3 className="w-6 h-6 text-slate-950" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-400">Active Sessions</p>
+                        <p className="text-2xl font-bold text-slate-100">{userStats.total_sessions || 0}</p>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              )}
+            </Card>
+          </TabsContent>
         </Tabs>
       </main>
     </div>
