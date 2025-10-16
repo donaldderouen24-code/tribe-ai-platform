@@ -418,8 +418,16 @@ const TribeTV = () => {
                     </div>
                   </div>
                   <div className="p-4">
-                    <h3 className="font-bold text-slate-100 line-clamp-2">{video.title}</h3>
-                    <p className="text-xs text-slate-400 mt-1">{video.uploader_name}</p>
+                    <h3 className="font-bold text-slate-100 line-clamp-2 mb-2">{video.title}</h3>
+                    <p 
+                      className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        loadChannel(video.channel_id);
+                      }}
+                    >
+                      {video.uploader_name}
+                    </p>
                     <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
                       <span className="flex items-center gap-1">
                         <Eye className="w-3 h-3" />
