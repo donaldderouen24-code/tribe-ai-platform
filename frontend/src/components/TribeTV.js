@@ -353,12 +353,25 @@ const TribeTV = () => {
               </Button>
               
               {/* Video Player */}
-              <video
-                src={`${API}/tv/stream/${selectedVideo.id}`}
-                controls
-                autoPlay
-                className="w-full rounded-lg mb-4"
-              />
+              {selectedVideo.source === 'youtube' ? (
+                <iframe
+                  width="100%"
+                  height="500"
+                  src={`https://www.youtube.com/embed/${selectedVideo.id}`}
+                  title={selectedVideo.title}
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="w-full rounded-lg mb-4"
+                />
+              ) : (
+                <video
+                  src={`${API}/tv/stream/${selectedVideo.id}`}
+                  controls
+                  autoPlay
+                  className="w-full rounded-lg mb-4"
+                />
+              )}
 
               {/* Video Info */}
               <div className="space-y-4">
