@@ -1880,24 +1880,27 @@ async def search_dating_profiles(request: SearchProfilesRequest, user_email: str
             my_profile = await db.dating_profiles.find_one({"email": user_email})
         
         # Build query
-        query = {"is_active": True, "user_id": {"$ne": my_profile["user_id"]}}
+        query = {"is_active": True}
+        
+        if my_profile:
+            query["user_id"] = {"$ne": my_profile["user_id"]}
         
         # Filter by religious section
         if request.religious_section:
             query["religious_section"] = request.religious_section
-        else:
+        elif my_profile:
             # Default to user's section
             query["religious_section"] = my_profile["religious_section"]
         
         # Filter by gender
         if request.gender:
             query["gender"] = {"$in": request.gender}
-        elif my_profile.get("looking_for"):
+        elif my_profile and my_profile.get("looking_for"):
             query["gender"] = {"$in": my_profile["looking_for"]}
         
         # Filter by age
-        age_min = request.age_min or my_profile.get("age_range_min", 18)
-        age_max = request.age_max or my_profile.get("age_range_max", 99)
+        age_min = request.age_min or (my_profile.get("age_range_min", 18) if my_profile else 18)
+        age_max = request.age_max or (my_profile.get("age_range_max", 99) if my_profile else 99)
         query["age"] = {"$gte": age_min, "$lte": age_max}
         
         # Filter by city if specified
@@ -1905,7 +1908,7 @@ async def search_dating_profiles(request: SearchProfilesRequest, user_email: str
             query["city"] = {"$regex": request.city, "$options": "i"}
         
         # Filter out blocked users
-        if my_profile.get("blocked_users"):
+        if my_profile and my_profile.get("blocked_users"):
             query["user_id"] = {"$nin": my_profile["blocked_users"]}
         
         # Get profiles
