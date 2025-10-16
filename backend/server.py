@@ -2245,8 +2245,10 @@ async def upload_video(
             "file_size": len(content),
             "uploader_id": user_id,
             "uploader_name": user_name,
+            "channel_id": channel["id"],
             "views": 0,
             "likes": 0,
+            "liked_by": [],  # List of user IDs who liked
             "dislikes": 0,
             "comments_count": 0,
             "thumbnail_url": None,
@@ -2257,7 +2259,7 @@ async def upload_video(
         
         await db.tribe_tv_videos.insert_one(video_data)
         
-        return {"message": "Video uploaded successfully", "video_id": video_id}
+        return {"message": "Video uploaded successfully", "video_id": video_id, "channel_id": channel["id"]}
         
     except Exception as e:
         logger.error(f"Video upload error: {str(e)}")
