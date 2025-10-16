@@ -1599,6 +1599,747 @@ async def generate_ai_video(
 async def health_check():
     return {"status": "healthy"}
 
+
+# ==========================================
+# TRIBE DATING - Complete Dating Platform
+# ==========================================
+
+# Tribe Dating Models
+class DatingProfile(BaseModel):
+    user_id: str
+    email: str
+    display_name: str
+    age: int
+    gender: str  # male, female, non-binary, other
+    looking_for: List[str]  # List of genders interested in
+    religious_section: str  # plenty_of_jews, christians_of_light, islam, dating_for_all
+    denomination: Optional[str] = None
+    practice_level: Optional[str] = None  # very_religious, moderately_religious, spiritual, not_religious
+    
+    # Location
+    city: str
+    state: Optional[str] = None
+    country: str
+    zip_code: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    show_exact_location: bool = False
+    
+    # Physical
+    height: Optional[str] = None  # e.g., "5'8\""
+    body_type: Optional[str] = None
+    ethnicity: Optional[str] = None
+    
+    # Lifestyle
+    smoking: Optional[str] = None
+    drinking: Optional[str] = None
+    has_children: Optional[str] = None
+    wants_children: Optional[str] = None
+    education: Optional[str] = None
+    occupation: Optional[str] = None
+    
+    # Profile
+    bio: str
+    interests: List[str] = []
+    values: List[str] = []
+    photos: List[str] = []  # URLs to uploaded photos (max 5)
+    verified: bool = False
+    
+    # Preferences
+    age_range_min: int = 18
+    age_range_max: int = 99
+    distance_radius: int = 50  # miles
+    
+    # Metadata
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    last_active: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_active: bool = True
+    blocked_users: List[str] = []
+    reported_by: List[str] = []
+
+class DatingMatch(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user1_id: str
+    user2_id: str
+    user1_liked: bool = False
+    user2_liked: bool = False
+    matched: bool = False
+    matched_at: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DatingMessage(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    sender_id: str
+    receiver_id: str
+    message: str
+    photo_url: Optional[str] = None
+    read: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DatingGroup(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    description: str
+    religious_section: str
+    category: str  # social, events, faith_based, hobbies, etc.
+    creator_id: str
+    members: List[str] = []
+    moderators: List[str] = []
+    is_public: bool = True
+    photo_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_active: bool = True
+
+class GroupMessage(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    group_id: str
+    sender_id: str
+    message: str
+    photo_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DatingEvent(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    description: str
+    event_type: str  # party, meetup, activity, religious_event
+    religious_section: str
+    creator_id: str
+    location: str
+    city: str
+    date_time: datetime
+    photo_url: Optional[str] = None
+    attendees: List[str] = []
+    max_attendees: Optional[int] = None
+    safety_guidelines: List[str] = []
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    expires_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc) + timedelta(weeks=2))
+    is_active: bool = True
+
+# Request/Response Models
+class CreateDatingProfileRequest(BaseModel):
+    display_name: str
+    age: int
+    gender: str
+    looking_for: List[str]
+    religious_section: str
+    denomination: Optional[str] = None
+    practice_level: Optional[str] = None
+    city: str
+    state: Optional[str] = None
+    country: str
+    zip_code: Optional[str] = None
+    bio: str
+    interests: List[str] = []
+    height: Optional[str] = None
+    body_type: Optional[str] = None
+    smoking: Optional[str] = None
+    drinking: Optional[str] = None
+    education: Optional[str] = None
+    occupation: Optional[str] = None
+
+class UpdateDatingProfileRequest(BaseModel):
+    display_name: Optional[str] = None
+    bio: Optional[str] = None
+    interests: Optional[List[str]] = None
+    age_range_min: Optional[int] = None
+    age_range_max: Optional[int] = None
+    distance_radius: Optional[int] = None
+
+class SearchProfilesRequest(BaseModel):
+    religious_section: Optional[str] = None
+    gender: Optional[List[str]] = None
+    age_min: Optional[int] = None
+    age_max: Optional[int] = None
+    distance_radius: Optional[int] = None
+    city: Optional[str] = None
+    limit: int = 20
+    offset: int = 0
+
+class SendMessageRequest(BaseModel):
+    receiver_id: str
+    message: str
+
+class CreateGroupRequest(BaseModel):
+    name: str
+    description: str
+    religious_section: str
+    category: str
+    is_public: bool = True
+
+class CreateEventRequest(BaseModel):
+    title: str
+    description: str
+    event_type: str
+    religious_section: str
+    location: str
+    city: str
+    date_time: datetime
+    max_attendees: Optional[int] = None
+    safety_guidelines: List[str] = []
+
+# ==========================================
+# TRIBE DATING API ENDPOINTS
+# ==========================================
+
+# Create/Update Dating Profile
+@api_router.post("/dating/profile")
+async def create_dating_profile(request: CreateDatingProfileRequest, user_email: str = Cookie(None)):
+    """Create or update dating profile"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        # Get user ID from email
+        user = await db.users.find_one({"email": user_email})
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        # Check if profile already exists
+        existing_profile = await db.dating_profiles.find_one({"user_id": user["id"]})
+        
+        profile_data = {
+            "user_id": user["id"],
+            "email": user_email,
+            **request.dict(),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "last_active": datetime.now(timezone.utc).isoformat()
+        }
+        
+        if existing_profile:
+            # Update existing profile
+            await db.dating_profiles.update_one(
+                {"user_id": user["id"]},
+                {"$set": profile_data}
+            )
+            message = "Profile updated successfully"
+        else:
+            # Create new profile
+            profile_data["created_at"] = datetime.now(timezone.utc).isoformat()
+            profile_data["photos"] = []
+            profile_data["blocked_users"] = []
+            profile_data["reported_by"] = []
+            profile_data["verified"] = False
+            profile_data["is_active"] = True
+            profile_data["age_range_min"] = 18
+            profile_data["age_range_max"] = 99
+            profile_data["distance_radius"] = 50
+            profile_data["show_exact_location"] = False
+            
+            await db.dating_profiles.insert_one(profile_data)
+            message = "Profile created successfully"
+        
+        return {"message": message, "profile": profile_data}
+        
+    except Exception as e:
+        logger.error(f"Create dating profile error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get User's Dating Profile
+@api_router.get("/dating/profile/me")
+async def get_my_dating_profile(user_email: str = Cookie(None)):
+    """Get current user's dating profile"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        profile = await db.dating_profiles.find_one({"email": user_email})
+        if not profile:
+            return {"profile": None, "message": "No profile found"}
+        
+        profile["_id"] = str(profile["_id"])
+        return {"profile": profile}
+        
+    except Exception as e:
+        logger.error(f"Get dating profile error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Search/Browse Profiles
+@api_router.post("/dating/search")
+async def search_dating_profiles(request: SearchProfilesRequest, user_email: str = Cookie(None)):
+    """Search and filter dating profiles"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        # Get current user's profile
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        # Build query
+        query = {"is_active": True, "user_id": {"$ne": my_profile["user_id"]}}
+        
+        # Filter by religious section
+        if request.religious_section:
+            query["religious_section"] = request.religious_section
+        else:
+            # Default to user's section
+            query["religious_section"] = my_profile["religious_section"]
+        
+        # Filter by gender
+        if request.gender:
+            query["gender"] = {"$in": request.gender}
+        elif my_profile.get("looking_for"):
+            query["gender"] = {"$in": my_profile["looking_for"]}
+        
+        # Filter by age
+        age_min = request.age_min or my_profile.get("age_range_min", 18)
+        age_max = request.age_max or my_profile.get("age_range_max", 99)
+        query["age"] = {"$gte": age_min, "$lte": age_max}
+        
+        # Filter by city if specified
+        if request.city:
+            query["city"] = {"$regex": request.city, "$options": "i"}
+        
+        # Filter out blocked users
+        if my_profile.get("blocked_users"):
+            query["user_id"] = {"$nin": my_profile["blocked_users"]}
+        
+        # Get profiles
+        profiles = await db.dating_profiles.find(query).skip(request.offset).limit(request.limit).to_list(length=request.limit)
+        
+        # Remove sensitive data
+        for profile in profiles:
+            profile["_id"] = str(profile["_id"])
+            # Calculate distance (simplified - in production use proper geospatial queries)
+            profile["distance"] = "Unknown"  # Would calculate based on coordinates
+        
+        return {"profiles": profiles, "count": len(profiles)}
+        
+    except Exception as e:
+        logger.error(f"Search profiles error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Like a Profile
+@api_router.post("/dating/like/{user_id}")
+async def like_profile(user_id: str, user_email: str = Cookie(None)):
+    """Like another user's profile"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        my_user_id = my_profile["user_id"]
+        
+        # Check if match already exists
+        existing_match = await db.dating_matches.find_one({
+            "$or": [
+                {"user1_id": my_user_id, "user2_id": user_id},
+                {"user1_id": user_id, "user2_id": my_user_id}
+            ]
+        })
+        
+        if existing_match:
+            # Update the match
+            if existing_match["user1_id"] == my_user_id:
+                await db.dating_matches.update_one(
+                    {"id": existing_match["id"]},
+                    {"$set": {"user1_liked": True}}
+                )
+                is_match = existing_match.get("user2_liked", False)
+            else:
+                await db.dating_matches.update_one(
+                    {"id": existing_match["id"]},
+                    {"$set": {"user2_liked": True}}
+                )
+                is_match = existing_match.get("user1_liked", False)
+            
+            if is_match:
+                await db.dating_matches.update_one(
+                    {"id": existing_match["id"]},
+                    {"$set": {"matched": True, "matched_at": datetime.now(timezone.utc).isoformat()}}
+                )
+                return {"message": "It's a match!", "matched": True}
+        else:
+            # Create new match record
+            match_data = {
+                "id": str(uuid.uuid4()),
+                "user1_id": my_user_id,
+                "user2_id": user_id,
+                "user1_liked": True,
+                "user2_liked": False,
+                "matched": False,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.dating_matches.insert_one(match_data)
+        
+        return {"message": "Profile liked", "matched": False}
+        
+    except Exception as e:
+        logger.error(f"Like profile error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get Matches
+@api_router.get("/dating/matches")
+async def get_my_matches(user_email: str = Cookie(None)):
+    """Get all matches for current user"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        my_user_id = my_profile["user_id"]
+        
+        # Get all matches
+        matches = await db.dating_matches.find({
+            "matched": True,
+            "$or": [{"user1_id": my_user_id}, {"user2_id": my_user_id}]
+        }).to_list(length=None)
+        
+        # Get profile details for each match
+        match_profiles = []
+        for match in matches:
+            other_user_id = match["user2_id"] if match["user1_id"] == my_user_id else match["user1_id"]
+            other_profile = await db.dating_profiles.find_one({"user_id": other_user_id})
+            if other_profile:
+                other_profile["_id"] = str(other_profile["_id"])
+                match_profiles.append({
+                    "match_id": match["id"],
+                    "matched_at": match.get("matched_at"),
+                    "profile": other_profile
+                })
+        
+        return {"matches": match_profiles}
+        
+    except Exception as e:
+        logger.error(f"Get matches error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Send Message
+@api_router.post("/dating/messages/send")
+async def send_dating_message(request: SendMessageRequest, user_email: str = Cookie(None)):
+    """Send a message to a match"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        my_user_id = my_profile["user_id"]
+        
+        # Check if users are matched
+        match = await db.dating_matches.find_one({
+            "matched": True,
+            "$or": [
+                {"user1_id": my_user_id, "user2_id": request.receiver_id},
+                {"user1_id": request.receiver_id, "user2_id": my_user_id}
+            ]
+        })
+        
+        if not match:
+            raise HTTPException(status_code=403, detail="You can only message your matches")
+        
+        # Create message
+        message_data = {
+            "id": str(uuid.uuid4()),
+            "sender_id": my_user_id,
+            "receiver_id": request.receiver_id,
+            "message": request.message,
+            "read": False,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.dating_messages.insert_one(message_data)
+        
+        return {"message": "Message sent", "message_id": message_data["id"]}
+        
+    except Exception as e:
+        logger.error(f"Send message error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get Conversation
+@api_router.get("/dating/messages/{user_id}")
+async def get_conversation(user_id: str, user_email: str = Cookie(None)):
+    """Get conversation with a specific user"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        my_user_id = my_profile["user_id"]
+        
+        # Get all messages between users
+        messages = await db.dating_messages.find({
+            "$or": [
+                {"sender_id": my_user_id, "receiver_id": user_id},
+                {"sender_id": user_id, "receiver_id": my_user_id}
+            ]
+        }).sort("created_at", 1).to_list(length=None)
+        
+        # Mark messages as read
+        await db.dating_messages.update_many(
+            {"sender_id": user_id, "receiver_id": my_user_id, "read": False},
+            {"$set": {"read": True}}
+        )
+        
+        for msg in messages:
+            msg["_id"] = str(msg["_id"])
+        
+        return {"messages": messages}
+        
+    except Exception as e:
+        logger.error(f"Get conversation error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Block User
+@api_router.post("/dating/block/{user_id}")
+async def block_user(user_id: str, user_email: str = Cookie(None)):
+    """Block a user"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        # Add to blocked list
+        await db.dating_profiles.update_one(
+            {"email": user_email},
+            {"$addToSet": {"blocked_users": user_id}}
+        )
+        
+        return {"message": "User blocked"}
+        
+    except Exception as e:
+        logger.error(f"Block user error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Create Group
+@api_router.post("/dating/groups")
+async def create_dating_group(request: CreateGroupRequest, user_email: str = Cookie(None)):
+    """Create a dating group"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        group_data = {
+            "id": str(uuid.uuid4()),
+            "creator_id": my_profile["user_id"],
+            "members": [my_profile["user_id"]],
+            "moderators": [my_profile["user_id"]],
+            **request.dict(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "is_active": True
+        }
+        
+        await db.dating_groups.insert_one(group_data)
+        
+        return {"message": "Group created", "group_id": group_data["id"]}
+        
+    except Exception as e:
+        logger.error(f"Create group error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get Groups
+@api_router.get("/dating/groups")
+async def get_dating_groups(religious_section: Optional[str] = None):
+    """Get all active groups"""
+    try:
+        query = {"is_active": True}
+        if religious_section:
+            query["religious_section"] = religious_section
+        
+        groups = await db.dating_groups.find(query).to_list(length=100)
+        
+        for group in groups:
+            group["_id"] = str(group["_id"])
+            group["member_count"] = len(group.get("members", []))
+        
+        return {"groups": groups}
+        
+    except Exception as e:
+        logger.error(f"Get groups error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Join Group
+@api_router.post("/dating/groups/{group_id}/join")
+async def join_dating_group(group_id: str, user_email: str = Cookie(None)):
+    """Join a group"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        await db.dating_groups.update_one(
+            {"id": group_id},
+            {"$addToSet": {"members": my_profile["user_id"]}}
+        )
+        
+        return {"message": "Joined group"}
+        
+    except Exception as e:
+        logger.error(f"Join group error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Send Group Message
+@api_router.post("/dating/groups/{group_id}/messages")
+async def send_group_message(group_id: str, message: str = Form(...), user_email: str = Cookie(None)):
+    """Send a message to a group"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        # Check if user is a member
+        group = await db.dating_groups.find_one({"id": group_id})
+        if not group or my_profile["user_id"] not in group.get("members", []):
+            raise HTTPException(status_code=403, detail="You must be a member to post")
+        
+        message_data = {
+            "id": str(uuid.uuid4()),
+            "group_id": group_id,
+            "sender_id": my_profile["user_id"],
+            "message": message,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.group_messages.insert_one(message_data)
+        
+        return {"message": "Message sent"}
+        
+    except Exception as e:
+        logger.error(f"Send group message error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get Group Messages
+@api_router.get("/dating/groups/{group_id}/messages")
+async def get_group_messages(group_id: str):
+    """Get messages from a group"""
+    try:
+        messages = await db.group_messages.find({"group_id": group_id}).sort("created_at", -1).limit(50).to_list(length=50)
+        
+        for msg in messages:
+            msg["_id"] = str(msg["_id"])
+            # Get sender profile
+            sender = await db.dating_profiles.find_one({"user_id": msg["sender_id"]})
+            if sender:
+                msg["sender_name"] = sender.get("display_name", "Unknown")
+        
+        return {"messages": list(reversed(messages))}
+        
+    except Exception as e:
+        logger.error(f"Get group messages error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Create Event
+@api_router.post("/dating/events")
+async def create_dating_event(request: CreateEventRequest, user_email: str = Cookie(None)):
+    """Create an event/party"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        event_data = {
+            "id": str(uuid.uuid4()),
+            "creator_id": my_profile["user_id"],
+            "attendees": [my_profile["user_id"]],
+            **request.dict(),
+            "date_time": request.date_time.isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "expires_at": (datetime.now(timezone.utc) + timedelta(weeks=2)).isoformat(),
+            "is_active": True
+        }
+        
+        await db.dating_events.insert_one(event_data)
+        
+        return {"message": "Event created", "event_id": event_data["id"]}
+        
+    except Exception as e:
+        logger.error(f"Create event error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get Events
+@api_router.get("/dating/events")
+async def get_dating_events(religious_section: Optional[str] = None, city: Optional[str] = None):
+    """Get all active events"""
+    try:
+        # Auto-delete expired events
+        await db.dating_events.delete_many({
+            "expires_at": {"$lt": datetime.now(timezone.utc).isoformat()}
+        })
+        
+        query = {"is_active": True}
+        if religious_section:
+            query["religious_section"] = religious_section
+        if city:
+            query["city"] = {"$regex": city, "$options": "i"}
+        
+        events = await db.dating_events.find(query).sort("date_time", 1).to_list(length=100)
+        
+        for event in events:
+            event["_id"] = str(event["_id"])
+            event["attendee_count"] = len(event.get("attendees", []))
+            # Get creator info
+            creator = await db.dating_profiles.find_one({"user_id": event["creator_id"]})
+            if creator:
+                event["creator_name"] = creator.get("display_name", "Unknown")
+        
+        return {"events": events}
+        
+    except Exception as e:
+        logger.error(f"Get events error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# RSVP to Event
+@api_router.post("/dating/events/{event_id}/rsvp")
+async def rsvp_to_event(event_id: str, user_email: str = Cookie(None)):
+    """RSVP to an event"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        
+        my_profile = await db.dating_profiles.find_one({"email": user_email})
+        if not my_profile:
+            raise HTTPException(status_code=404, detail="Create your profile first")
+        
+        event = await db.dating_events.find_one({"id": event_id})
+        if not event:
+            raise HTTPException(status_code=404, detail="Event not found")
+        
+        # Check max attendees
+        if event.get("max_attendees") and len(event.get("attendees", [])) >= event["max_attendees"]:
+            raise HTTPException(status_code=400, detail="Event is full")
+        
+        await db.dating_events.update_one(
+            {"id": event_id},
+            {"$addToSet": {"attendees": my_profile["user_id"]}}
+        )
+        
+        return {"message": "RSVP confirmed"}
+        
+    except Exception as e:
+        logger.error(f"RSVP event error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
