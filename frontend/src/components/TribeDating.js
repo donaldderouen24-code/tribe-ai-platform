@@ -113,7 +113,9 @@ const TribeDating = () => {
 
   const checkProfile = async () => {
     try {
-      const response = await axios.get(`${API}/dating/profile/me`);
+      const response = await axios.get(`${API}/dating/profile/me`, {
+        withCredentials: true
+      });
       if (response.data.profile) {
         setMyProfile(response.data.profile);
         setHasProfile(true);
@@ -123,6 +125,10 @@ const TribeDating = () => {
       }
     } catch (error) {
       console.error('Check profile error:', error);
+      // Not an error if user doesn't have profile yet
+      if (error.response?.status !== 404 && error.response?.status !== 401) {
+        console.error('Unexpected error checking profile:', error);
+      }
     }
   };
 
