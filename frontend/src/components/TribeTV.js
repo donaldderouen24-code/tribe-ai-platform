@@ -76,11 +76,15 @@ const TribeTV = () => {
         headers: { 'Content-Type': 'multipart/form-data' },
         withCredentials: true
       });
-      toast.success('Video uploaded successfully!');
+      toast.success('🎉 Video uploaded successfully! Your channel is now live!');
       setUploadForm({ title: '', description: '', category: 'comedy', file: null });
       loadVideos();
     } catch (error) {
-      toast.error('Failed to upload video');
+      const errorMsg = error.response?.data?.detail || 'Failed to upload video';
+      toast.error(errorMsg);
+      if (error.response?.status === 401 || error.response?.status === 404) {
+        toast.info('Please create an account or login first', { duration: 5000 });
+      }
     } finally {
       setUploading(false);
     }
