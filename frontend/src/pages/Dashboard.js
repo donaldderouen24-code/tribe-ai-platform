@@ -1,7 +1,7 @@
 import { useState, lazy, Suspense } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { MessageSquare, Image, Code, Mic, LogOut, Sparkles, Send, Loader2, Brain, Globe, Music, Scale, FileText, Palette, Upload, Camera, X } from 'lucide-react';
+import { MessageSquare, Image, Code, Mic, LogOut, Sparkles, Send, Loader2, Brain, Globe, Music, Scale, FileText, Palette, Upload, Camera, X, Heart } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Textarea } from '../components/ui/textarea';
@@ -20,6 +20,7 @@ const TribeAIMusic = lazy(() => import('../components/TribeAIMusic'));
 const LawLibrary = lazy(() => import('../components/LawLibrary'));
 const TribeOffice = lazy(() => import('../components/TribeOffice'));
 const TribeStudio = lazy(() => import('../components/TribeStudio'));
+const TribeDating = lazy(() => import('../components/TribeDating'));
 
 // Loading component for lazy-loaded tabs
 const TabLoader = () => (
