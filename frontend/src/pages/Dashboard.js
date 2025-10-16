@@ -694,6 +694,20 @@ const Dashboard = ({ user, onLogout }) => {
               <TribeDating />
             </Suspense>
           </TabsContent>
+
+          {/* Tribe TV Tab */}
+          <TabsContent value="tv" data-testid="tv-panel">
+            <Suspense fallback={<TabLoader />}>
+              <TribeTV />
+            </Suspense>
+          </TabsContent>
+
+          {/* AI Help Bot Tab */}
+          <TabsContent value="help" data-testid="help-panel">
+            <Suspense fallback={<TabLoader />}>
+              <HelpBot />
+            </Suspense>
+          </TabsContent>
         </Tabs>
       </main>
     </div>
