@@ -243,6 +243,17 @@ const TribeAIMusic = ({ audioEnabled = true }) => {
 
   return (
     <div className="space-y-6" data-testid="tribe-music-container">
+      {/* Audio Status Indicator (Split Screen Mode) */}
+      {!audioEnabled && (
+        <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-lg p-3 flex items-center gap-3">
+          <VolumeX className="w-5 h-5 text-yellow-400" />
+          <div>
+            <p className="text-sm text-yellow-300 font-medium">Audio Muted (Split Screen)</p>
+            <p className="text-xs text-yellow-400/70">Switch to this panel to hear audio</p>
+          </div>
+        </div>
+      )}
+      
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="w-16 h-16 bg-gradient-to-br from-pink-500/20 to-purple-500/20 rounded-2xl flex items-center justify-center">
