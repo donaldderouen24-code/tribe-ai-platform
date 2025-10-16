@@ -48,9 +48,25 @@ const TribeTV = () => {
 
   const loadVideos = async () => {
     try {
-      const params = activeCategory !== 'all' ? { category: activeCategory } : {};
-      const response = await axios.get(`${API}/tv/videos`, { params });
-      setVideos(response.data.videos || []);
+      // Get both YouTube trending and user uploads
+      const [youtubeRes, userRes] = await Promise.all([
+        axios.get(`${API}/youtube/search`, {
+          params: { 
+            query: activeCategory === 'music' ? 'music' : 'trending',
+            category: activeCategory === 'all' ? 'all' : activeCategory,
+            max_results: 10
+          }
+        }).catch(() => ({ data: { videos: [] } })),
+        axios.get(`${API}/tv/videos`, { 
+          params: activeCategory !== 'all' ? { category: activeCategory } : {} 
+        }).catch(() => ({ data: { videos: [] } }))
+      ]);
+
+      const youtubeVideos = youtubeRes.data.videos || [];
+      const userVideos = userRes.data.videos || [];
+      
+      // Combine results
+      setVideos([...youtubeVideos, ...userVideos]);
     } catch (error) {
       console.error('Load videos error:', error);
     }
