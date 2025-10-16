@@ -244,6 +244,97 @@ const Dashboard = ({ user, onLogout }) => {
     });
   };
 
+  // Export chat conversation
+  const handleExportChat = async () => {
+    if (!chatSessionId || chatHistory.length === 0) {
+      toast.error('No conversation to export');
+      return;
+    }
+
+    try {
+      const response = await axios.post(`${API}/chat/export`, {
+        session_id: chatSessionId
+      }, {
+        responseType: 'blob'
+      });
+
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chat-export-${new Date().toISOString().split('T')[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast.success('Chat conversation exported successfully!');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to export chat');
+    }
+  };
+
+  // Handle Translation
+  const handleTranslation = async () => {
+    if (!translationText.trim()) return;
+    
+    setTranslationLoading(true);
+    try {
+      const response = await axios.post(`${API}/chat`, {
+        message: `Translate the following text to ${getLanguageName(translationLanguage)}: "${translationText}"`,
+        model: chatModel,
+        language: translationLanguage
+      });
+      
+      setTranslationResult(response.data.response);
+      toast.success('Translation completed!');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to translate');
+    } finally {
+      setTranslationLoading(false);
+    }
+  };
+
+  // Fetch User Stats
+  const fetchUserStats = async () => {
+    setStatsLoading(true);
+    try {
+      const response = await axios.get(`${API}/user/stats`);
+      setUserStats(response.data);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to fetch statistics');
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
+  // Get language name
+  const getLanguageName = (code) => {
+    const languages = {
+      es: 'Spanish',
+      fr: 'French',
+      de: 'German',
+      it: 'Italian',
+      pt: 'Portuguese',
+      ru: 'Russian',
+      ja: 'Japanese',
+      ko: 'Korean',
+      zh: 'Chinese',
+      ar: 'Arabic',
+      he: 'Hebrew'
+    };
+    return languages[code] || 'English';
+  };
+
+  // Toggle split screen
+  const toggleSplitScreen = () => {
+    if (!splitScreenMode) {
+      setLeftTab(activeTab);
+      setRightTab(activeTab === 'music' ? 'studio' : 'music');
+    }
+    setSplitScreenMode(!splitScreenMode);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
       {/* Offline Indicator */}
