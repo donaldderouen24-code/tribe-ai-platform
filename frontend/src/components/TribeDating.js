@@ -1,0 +1,600 @@
+import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
+import { Heart, MessageCircle, Users, Calendar, X, Send, MapPin, Filter, Star, Shield, Flag } from 'lucide-react';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Avatar, AvatarImage, AvatarFallback } from './ui/avatar';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const TribeDating = () => {
+  const [activeSection, setActiveSection] = useState('dating_for_all');
+  const [hasProfile, setHasProfile] = useState(false);
+  const [myProfile, setMyProfile] = useState(null);
+  const [profiles, setProfiles] = useState([]);
+  const [matches, setMatches] = useState([]);
+  const [groups, setGroups] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [selectedProfile, setSelectedProfile] = useState(null);
+  const [selectedMatch, setSelectedMatch] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [messageText, setMessageText] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  // Religious sections
+  const sections = [
+    { id: 'plenty_of_jews', name: 'Plenty of Jews', icon: '✡️', color: 'blue' },
+    { id: 'christians_of_light', name: 'Christians of the Light', icon: '✝️', color: 'purple' },
+    { id: 'islam', name: 'Islam', icon: '☪️', color: 'green' },
+    { id: 'dating_for_all', name: 'Dating for All', icon: '🌍', color: 'pink' }
+  ];
+
+  // Profile creation form state
+  const [profileForm, setProfileForm] = useState({
+    display_name: '',
+    age: '',
+    gender: '',
+    looking_for: [],
+    religious_section: 'dating_for_all',
+    city: '',
+    state: '',
+    country: '',
+    bio: '',
+    interests: [],
+    height: '',
+    education: '',
+    occupation: ''
+  });
+
+  useEffect(() => {
+    checkProfile();
+  }, []);
+
+  const checkProfile = async () => {
+    try {
+      const response = await axios.get(`${API}/dating/profile/me`);
+      if (response.data.profile) {
+        setMyProfile(response.data.profile);
+        setHasProfile(true);
+        setActiveSection(response.data.profile.religious_section);
+        loadProfiles(response.data.profile.religious_section);
+        loadMatches();
+      }
+    } catch (error) {
+      console.error('Check profile error:', error);
+    }
+  };
+
+  const createProfile = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await axios.post(`${API}/dating/profile`, {
+        ...profileForm,
+        age: parseInt(profileForm.age)
+      });
+      toast.success('Profile created! Welcome to Tribe Dating!');
+      await checkProfile();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to create profile');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadProfiles = async (section = activeSection) => {
+    try {
+      const response = await axios.post(`${API}/dating/search`, {
+        religious_section: section,
+        limit: 20
+      });
+      setProfiles(response.data.profiles || []);
+    } catch (error) {
+      console.error('Load profiles error:', error);
+    }
+  };
+
+  const loadMatches = async () => {
+    try {
+      const response = await axios.get(`${API}/dating/matches`);
+      setMatches(response.data.matches || []);
+    } catch (error) {
+      console.error('Load matches error:', error);
+    }
+  };
+
+  const loadGroups = async () => {
+    try {
+      const response = await axios.get(`${API}/dating/groups`, {
+        params: { religious_section: activeSection }
+      });
+      setGroups(response.data.groups || []);
+    } catch (error) {
+      console.error('Load groups error:', error);
+    }
+  };
+
+  const loadEvents = async () => {
+    try {
+      const response = await axios.get(`${API}/dating/events`, {
+        params: { religious_section: activeSection }
+      });
+      setEvents(response.data.events || []);
+    } catch (error) {
+      console.error('Load events error:', error);
+    }
+  };
+
+  const likeProfile = async (userId) => {
+    try {
+      const response = await axios.post(`${API}/dating/like/${userId}`);
+      if (response.data.matched) {
+        toast.success('🎉 It\'s a match!');
+        loadMatches();
+      } else {
+        toast.success('Profile liked!');
+      }
+      loadProfiles();
+    } catch (error) {
+      toast.error('Failed to like profile');
+    }
+  };
+
+  const loadConversation = async (userId) => {
+    try {
+      const response = await axios.get(`${API}/dating/messages/${userId}`);
+      setMessages(response.data.messages || []);
+    } catch (error) {
+      console.error('Load conversation error:', error);
+    }
+  };
+
+  const sendMessage = async () => {
+    if (!messageText.trim() || !selectedMatch) return;
+    
+    try {
+      await axios.post(`${API}/dating/messages/send`, {
+        receiver_id: selectedMatch.profile.user_id,
+        message: messageText
+      });
+      setMessageText('');
+      loadConversation(selectedMatch.profile.user_id);
+    } catch (error) {
+      toast.error('Failed to send message');
+    }
+  };
+
+  // Profile Creation Form
+  if (!hasProfile) {
+    return (
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center gap-3">
+          <div className="w-16 h-16 bg-gradient-to-br from-pink-500/20 to-red-500/20 rounded-2xl flex items-center justify-center">
+            <Heart className="w-8 h-8 text-pink-400" />
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+              <span className="bg-gradient-to-r from-pink-400 to-red-400 bg-clip-text text-transparent">Tribe</span>{' '}
+              <span className="text-slate-200">Dating</span>
+            </h2>
+            <p className="text-slate-400 text-sm">Find your perfect match in your community</p>
+          </div>
+        </div>
+
+        {/* Profile Creation */}
+        <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+          <h3 className="text-2xl font-bold text-slate-100 mb-6">Create Your Dating Profile</h3>
+          
+          <form onSubmit={createProfile} className="space-y-6">
+            {/* Religious Section */}
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">Choose Your Community</label>
+              <div className="grid grid-cols-2 gap-3">
+                {sections.map(section => (
+                  <button
+                    key={section.id}
+                    type="button"
+                    onClick={() => setProfileForm({...profileForm, religious_section: section.id})}
+                    className={`p-4 rounded-lg border-2 transition-all ${
+                      profileForm.religious_section === section.id
+                        ? `border-${section.color}-500 bg-${section.color}-500/20`
+                        : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                    }`}
+                  >
+                    <div className="text-2xl mb-2">{section.icon}</div>
+                    <div className="text-sm font-semibold text-slate-200">{section.name}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Basic Info */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Display Name</label>
+                <Input
+                  required
+                  value={profileForm.display_name}
+                  onChange={(e) => setProfileForm({...profileForm, display_name: e.target.value})}
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                  placeholder="Your name"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Age</label>
+                <Input
+                  required
+                  type="number"
+                  min="18"
+                  max="99"
+                  value={profileForm.age}
+                  onChange={(e) => setProfileForm({...profileForm, age: e.target.value})}
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                />
+              </div>
+            </div>
+
+            {/* Gender */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">I am a</label>
+                <Select value={profileForm.gender} onValueChange={(val) => setProfileForm({...profileForm, gender: val})}>
+                  <SelectTrigger className="bg-slate-800 border-slate-600 text-slate-100">
+                    <SelectValue placeholder="Select gender" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-600">
+                    <SelectItem value="male">Man</SelectItem>
+                    <SelectItem value="female">Woman</SelectItem>
+                    <SelectItem value="non-binary">Non-binary</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Looking for</label>
+                <Select 
+                  value={profileForm.looking_for[0] || ''} 
+                  onValueChange={(val) => setProfileForm({...profileForm, looking_for: [val]})}
+                >
+                  <SelectTrigger className="bg-slate-800 border-slate-600 text-slate-100">
+                    <SelectValue placeholder="Select preference" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-600">
+                    <SelectItem value="male">Men</SelectItem>
+                    <SelectItem value="female">Women</SelectItem>
+                    <SelectItem value="all">Everyone</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Location */}
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">City</label>
+                <Input
+                  required
+                  value={profileForm.city}
+                  onChange={(e) => setProfileForm({...profileForm, city: e.target.value})}
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                  placeholder="New York"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">State/Province</label>
+                <Input
+                  value={profileForm.state}
+                  onChange={(e) => setProfileForm({...profileForm, state: e.target.value})}
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                  placeholder="NY"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Country</label>
+                <Input
+                  required
+                  value={profileForm.country}
+                  onChange={(e) => setProfileForm({...profileForm, country: e.target.value})}
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                  placeholder="USA"
+                />
+              </div>
+            </div>
+
+            {/* Bio */}
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">About Me</label>
+              <Textarea
+                required
+                value={profileForm.bio}
+                onChange={(e) => setProfileForm({...profileForm, bio: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-slate-100"
+                rows={4}
+                placeholder="Tell us about yourself, your interests, what you're looking for..."
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white text-lg py-6"
+            >
+              {loading ? 'Creating Profile...' : 'Join Tribe Dating'}
+            </Button>
+          </form>
+        </Card>
+
+        {/* Safety Notice */}
+        <Card className="bg-blue-500/10 border-blue-500/20 p-4">
+          <div className="flex items-start gap-3">
+            <Shield className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm text-slate-300">
+                <strong className="text-blue-400">Safety First:</strong> Always meet in public places. Never share personal information like address or financial details. Report any suspicious behavior.
+              </p>
+            </div>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  // Main Dating Interface
+  return (
+    <div className="space-y-6">
+      {/* Header with Section Selector */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-16 h-16 bg-gradient-to-br from-pink-500/20 to-red-500/20 rounded-2xl flex items-center justify-center">
+            <Heart className="w-8 h-8 text-pink-400" />
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold text-slate-100" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+              <span className="bg-gradient-to-r from-pink-400 to-red-400 bg-clip-text text-transparent">Tribe</span>{' '}
+              <span className="text-slate-200">Dating</span>
+            </h2>
+            <p className="text-slate-400 text-sm">Welcome, {myProfile?.display_name}!</p>
+          </div>
+        </div>
+
+        {/* Section Tabs */}
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          {sections.map(section => (
+            <button
+              key={section.id}
+              onClick={() => {
+                setActiveSection(section.id);
+                loadProfiles(section.id);
+              }}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 transition-all whitespace-nowrap ${
+                activeSection === section.id
+                  ? 'border-pink-500 bg-pink-500/20 text-pink-300'
+                  : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:border-slate-600'
+              }`}
+            >
+              <span className="text-lg">{section.icon}</span>
+              <span className="text-sm font-semibold">{section.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Main Tabs */}
+      <Tabs defaultValue="discover" className="w-full">
+        <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1">
+          <TabsTrigger 
+            value="discover"
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-red-500 data-[state=active]:text-white"
+          >
+            <Heart className="w-4 h-4 mr-2" />
+            Discover
+          </TabsTrigger>
+          <TabsTrigger 
+            value="matches"
+            onClick={loadMatches}
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-red-500 data-[state=active]:text-white"
+          >
+            <MessageCircle className="w-4 h-4 mr-2" />
+            Matches ({matches.length})
+          </TabsTrigger>
+          <TabsTrigger 
+            value="groups"
+            onClick={loadGroups}
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-red-500 data-[state=active]:text-white"
+          >
+            <Users className="w-4 h-4 mr-2" />
+            Groups
+          </TabsTrigger>
+          <TabsTrigger 
+            value="events"
+            onClick={loadEvents}
+            className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-red-500 data-[state=active]:text-white"
+          >
+            <Calendar className="w-4 h-4 mr-2" />
+            Events
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Discover Tab - Browse Profiles */}
+        <TabsContent value="discover" className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {profiles.map(profile => (
+              <Card key={profile.user_id} className="bg-slate-900/50 border-slate-700/50 overflow-hidden hover:border-pink-500/30 transition-all">
+                <div className="h-48 bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center">
+                  <Avatar className="w-32 h-32">
+                    <AvatarFallback className="bg-gradient-to-br from-pink-500 to-red-500 text-white text-4xl">
+                      {profile.display_name.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
+                <div className="p-4 space-y-3">
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-100">{profile.display_name}, {profile.age}</h3>
+                    <p className="text-sm text-slate-400 flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      {profile.city}, {profile.country}
+                    </p>
+                  </div>
+                  <p className="text-sm text-slate-300 line-clamp-3">{profile.bio}</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {profile.interests?.slice(0, 3).map((interest, idx) => (
+                      <span key={idx} className="px-2 py-1 bg-pink-500/20 text-pink-300 text-xs rounded-full">
+                        {interest}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => likeProfile(profile.user_id)}
+                      className="flex-1 bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white"
+                    >
+                      <Heart className="w-4 h-4 mr-2" />
+                      Like
+                    </Button>
+                    <Button
+                      onClick={() => setSelectedProfile(profile)}
+                      variant="outline"
+                      className="border-slate-600 hover:border-pink-500 text-slate-300"
+                    >
+                      View
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          {profiles.length === 0 && (
+            <Card className="bg-slate-900/50 border-slate-700/50 p-12 text-center">
+              <Heart className="w-16 h-16 mx-auto mb-4 text-slate-600" />
+              <p className="text-slate-400">No profiles found. Try adjusting your preferences!</p>
+            </Card>
+          )}
+        </TabsContent>
+
+        {/* Matches Tab */}
+        <TabsContent value="matches" className="space-y-4">
+          {selectedMatch ? (
+            <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <Avatar className="w-12 h-12">
+                    <AvatarFallback className="bg-gradient-to-br from-pink-500 to-red-500 text-white">
+                      {selectedMatch.profile.display_name.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <h3 className="font-bold text-slate-100">{selectedMatch.profile.display_name}</h3>
+                    <p className="text-xs text-slate-400">{selectedMatch.profile.city}</p>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => setSelectedMatch(null)}
+                  variant="outline"
+                  size="sm"
+                  className="border-slate-600"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Messages */}
+              <div className="h-96 overflow-y-auto mb-4 space-y-3 p-4 bg-slate-950/50 rounded-lg border border-slate-800">
+                {messages.map(msg => (
+                  <div
+                    key={msg.id}
+                    className={`flex ${msg.sender_id === myProfile.user_id ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <div className={`max-w-[70%] rounded-lg p-3 ${
+                      msg.sender_id === myProfile.user_id
+                        ? 'bg-gradient-to-r from-pink-600 to-red-600 text-white'
+                        : 'bg-slate-800 text-slate-100'
+                    }`}>
+                      <p className="text-sm">{msg.message}</p>
+                      <p className="text-xs opacity-70 mt-1">
+                        {new Date(msg.created_at).toLocaleTimeString()}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Message Input */}
+              <div className="flex gap-2">
+                <Input
+                  value={messageText}
+                  onChange={(e) => setMessageText(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+                  placeholder="Type a message..."
+                  className="bg-slate-800 border-slate-600 text-slate-100"
+                />
+                <Button
+                  onClick={sendMessage}
+                  className="bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {matches.map(match => (
+                <Card 
+                  key={match.match_id} 
+                  className="bg-slate-900/50 border-slate-700/50 p-4 cursor-pointer hover:border-pink-500/50 transition-all"
+                  onClick={() => {
+                    setSelectedMatch(match);
+                    loadConversation(match.profile.user_id);
+                  }}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <Avatar className="w-16 h-16">
+                      <AvatarFallback className="bg-gradient-to-br from-pink-500 to-red-500 text-white text-xl">
+                        {match.profile.display_name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <h3 className="font-bold text-slate-100">{match.profile.display_name}, {match.profile.age}</h3>
+                      <p className="text-xs text-slate-400">{match.profile.city}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-300 line-clamp-2">{match.profile.bio}</p>
+                  <Button className="w-full mt-3 bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border-0">
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    Send Message
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {matches.length === 0 && !selectedMatch && (
+            <Card className="bg-slate-900/50 border-slate-700/50 p-12 text-center">
+              <MessageCircle className="w-16 h-16 mx-auto mb-4 text-slate-600" />
+              <p className="text-slate-400">No matches yet. Start liking profiles to find your match!</p>
+            </Card>
+          )}
+        </TabsContent>
+
+        {/* Groups Tab */}
+        <TabsContent value="groups" className="space-y-4">
+          <p className="text-slate-400 text-center py-8">Groups feature coming soon! Create and join communities based on your interests.</p>
+        </TabsContent>
+
+        {/* Events Tab */}
+        <TabsContent value="events" className="space-y-4">
+          <p className="text-slate-400 text-center py-8">Events feature coming soon! Host and attend local meetups and parties.</p>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default TribeDating;
