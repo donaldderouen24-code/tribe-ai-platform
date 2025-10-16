@@ -754,11 +754,12 @@ const TribeDating = () => {
                         <p className="text-xs text-slate-400">{match.profile.city}</p>
                       </div>
                     </div>
-                  <p className="text-sm text-slate-300 line-clamp-2">{match.profile.bio}</p>
-                  <Button className="w-full mt-3 bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border-0">
-                    <MessageCircle className="w-4 h-4 mr-2" />
-                    Send Message
-                  </Button>
+                    <p className="text-sm text-slate-300 line-clamp-2">{match.profile.bio}</p>
+                    <Button className="w-full mt-3 bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border-0">
+                      <MessageCircle className="w-4 h-4 mr-2" />
+                      Send Message
+                    </Button>
+                  </div>
                 </Card>
               ))}
             </div>
