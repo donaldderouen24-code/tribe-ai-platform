@@ -590,6 +590,209 @@ class TribeAITester:
             self.log_result("Studio Video Generation", False, f"Exception: {str(e)}")
             return False
 
+    # ============= Translation Tests =============
+    
+    def test_translation_spanish(self):
+        """Test translation feature - English to Spanish"""
+        try:
+            data = {
+                "message": "Hello, how are you today? I hope you are having a wonderful day.",
+                "model": "gpt-5",
+                "session_id": self.session_id,
+                "language": "es"  # Spanish
+            }
+            
+            response = self.make_request("POST", "/chat", data)
+            
+            if response.status_code == 200:
+                result = response.json()
+                if result.get("success") and result.get("response"):
+                    # Check if response is in Spanish (basic validation)
+                    spanish_response = result["response"]
+                    if result.get("language") == "es" and len(spanish_response) > 0:
+                        self.log_result("Translation Spanish", True, f"Spanish translation received: {spanish_response[:100]}...")
+                        return True
+                    else:
+                        self.log_result("Translation Spanish", False, f"Translation failed or incorrect language: {result}")
+                        return False
+                else:
+                    self.log_result("Translation Spanish", False, f"No response: {result}")
+                    return False
+            else:
+                self.log_result("Translation Spanish", False, f"HTTP {response.status_code}: {response.text}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Translation Spanish", False, f"Exception: {str(e)}")
+            return False
+    
+    def test_translation_french(self):
+        """Test translation feature - English to French"""
+        try:
+            data = {
+                "message": "Good morning! Can you help me with my project?",
+                "model": "gpt-5",
+                "session_id": self.session_id,
+                "language": "fr"  # French
+            }
+            
+            response = self.make_request("POST", "/chat", data)
+            
+            if response.status_code == 200:
+                result = response.json()
+                if result.get("success") and result.get("response"):
+                    # Check if response is in French (basic validation)
+                    french_response = result["response"]
+                    if result.get("language") == "fr" and len(french_response) > 0:
+                        self.log_result("Translation French", True, f"French translation received: {french_response[:100]}...")
+                        return True
+                    else:
+                        self.log_result("Translation French", False, f"Translation failed or incorrect language: {result}")
+                        return False
+                else:
+                    self.log_result("Translation French", False, f"No response: {result}")
+                    return False
+            else:
+                self.log_result("Translation French", False, f"HTTP {response.status_code}: {response.text}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Translation French", False, f"Exception: {str(e)}")
+            return False
+
+    # ============= Export Chat History Tests =============
+    
+    def test_export_chat_history_pdf(self):
+        """Test export chat history as PDF"""
+        try:
+            # First, ensure we have a conversation in the session
+            chat_data = {
+                "message": "This is a test message for export functionality.",
+                "model": "gpt-5",
+                "session_id": self.session_id
+            }
+            
+            # Send a message to create conversation history
+            chat_response = self.make_request("POST", "/chat", chat_data)
+            if chat_response.status_code != 200:
+                self.log_result("Export Chat History PDF", False, "Failed to create conversation for export test")
+                return False
+            
+            # Now test the export
+            export_data = {
+                "format": "pdf",
+                "session_id": self.session_id
+            }
+            
+            response = self.make_request("POST", "/chat/export", export_data)
+            
+            if response.status_code == 200:
+                # Check if it's a PDF response
+                content_type = response.headers.get('content-type', '')
+                if 'application/pdf' in content_type:
+                    content_disposition = response.headers.get('content-disposition', '')
+                    if 'attachment' in content_disposition and '.pdf' in content_disposition:
+                        self.log_result("Export Chat History PDF", True, f"PDF export successful (size: {len(response.content)} bytes)")
+                        return True
+                    else:
+                        self.log_result("Export Chat History PDF", False, f"Invalid content disposition: {content_disposition}")
+                        return False
+                else:
+                    self.log_result("Export Chat History PDF", False, f"Invalid content type: {content_type}")
+                    return False
+            else:
+                self.log_result("Export Chat History PDF", False, f"HTTP {response.status_code}: {response.text}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Export Chat History PDF", False, f"Exception: {str(e)}")
+            return False
+    
+    def test_export_chat_history_txt(self):
+        """Test export chat history as TXT"""
+        try:
+            export_data = {
+                "format": "txt",
+                "session_id": self.session_id
+            }
+            
+            response = self.make_request("POST", "/chat/export", export_data)
+            
+            if response.status_code == 200:
+                # Check if it's a TXT response
+                content_type = response.headers.get('content-type', '')
+                if 'text/plain' in content_type:
+                    content_disposition = response.headers.get('content-disposition', '')
+                    if 'attachment' in content_disposition and '.txt' in content_disposition:
+                        self.log_result("Export Chat History TXT", True, f"TXT export successful (size: {len(response.content)} bytes)")
+                        return True
+                    else:
+                        self.log_result("Export Chat History TXT", False, f"Invalid content disposition: {content_disposition}")
+                        return False
+                else:
+                    self.log_result("Export Chat History TXT", False, f"Invalid content type: {content_type}")
+                    return False
+            else:
+                self.log_result("Export Chat History TXT", False, f"HTTP {response.status_code}: {response.text}")
+                return False
+                
+        except Exception as e:
+            self.log_result("Export Chat History TXT", False, f"Exception: {str(e)}")
+            return False
+
+    # ============= User Statistics Tests =============
+    
+    def test_user_statistics(self):
+        """Test user statistics endpoint"""
+        try:
+            response = self.make_request("GET", "/user/stats")
+            
+            if response.status_code == 200:
+                result = response.json()
+                if result.get("success") and result.get("stats"):
+                    stats = result["stats"]
+                    
+                    # Verify expected fields are present
+                    expected_fields = [
+                        "total_messages", "total_images", "total_code_requests", 
+                        "total_sessions", "last_activity"
+                    ]
+                    
+                    missing_fields = []
+                    for field in expected_fields:
+                        if field not in stats:
+                            missing_fields.append(field)
+                    
+                    if missing_fields:
+                        self.log_result("User Statistics", False, f"Missing fields: {missing_fields}")
+                        return False
+                    
+                    # Verify data types
+                    if (isinstance(stats["total_messages"], int) and 
+                        isinstance(stats["total_images"], int) and
+                        isinstance(stats["total_code_requests"], int) and
+                        isinstance(stats["total_sessions"], int)):
+                        
+                        self.log_result("User Statistics", True, 
+                                      f"Stats retrieved: {stats['total_messages']} chats, "
+                                      f"{stats['total_images']} images, "
+                                      f"{stats['total_code_requests']} code assists, "
+                                      f"{stats['total_sessions']} sessions")
+                        return True
+                    else:
+                        self.log_result("User Statistics", False, "Invalid data types in statistics")
+                        return False
+                else:
+                    self.log_result("User Statistics", False, f"Invalid response format: {result}")
+                    return False
+            else:
+                self.log_result("User Statistics", False, f"HTTP {response.status_code}: {response.text}")
+                return False
+                
+        except Exception as e:
+            self.log_result("User Statistics", False, f"Exception: {str(e)}")
+            return False
+
     # ============= Health Check =============
     
     def test_health_check(self):
