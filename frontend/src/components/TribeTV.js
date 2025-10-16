@@ -506,18 +506,24 @@ const TribeTV = () => {
                       {video.source === 'youtube' && ' (YouTube)'}
                     </p>
                     <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
-                      <span className="flex items-center gap-1">
-                        <Eye className="w-3 h-3" />
-                        {video.views}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <ThumbsUp className="w-3 h-3" />
-                        {video.likes}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MessageSquare className="w-3 h-3" />
-                        {video.comments_count}
-                      </span>
+                      {(video.views > 0 || video.source === 'youtube') && (
+                        <span className="flex items-center gap-1">
+                          <Eye className="w-3 h-3" />
+                          {video.views || 0}
+                        </span>
+                      )}
+                      {(video.likes > 0 || video.source === 'youtube') && (
+                        <span className="flex items-center gap-1">
+                          <ThumbsUp className="w-3 h-3" />
+                          {video.likes || 0}
+                        </span>
+                      )}
+                      {video.source !== 'youtube' && (
+                        <span className="flex items-center gap-1">
+                          <MessageSqule className="w-3 h-3" />
+                          {video.comments_count || 0}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </Card>
