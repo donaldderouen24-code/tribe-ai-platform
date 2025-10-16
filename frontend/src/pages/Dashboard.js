@@ -357,6 +357,20 @@ const Dashboard = ({ user, onLogout }) => {
           </div>
           
           <div className="flex items-center gap-4">
+            <Button
+              onClick={toggleSplitScreen}
+              variant="outline"
+              size="sm"
+              className={`${
+                splitScreenMode 
+                  ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950 border-0' 
+                  : 'border-cyan-500/30 hover:border-cyan-500 text-cyan-400'
+              }`}
+              title="Split Screen Mode"
+            >
+              {splitScreenMode ? <Maximize2 className="w-4 h-4 mr-2" /> : <Columns className="w-4 h-4 mr-2" />}
+              {splitScreenMode ? 'Exit Split' : 'Split Screen'}
+            </Button>
             <div className="flex items-center gap-3 bg-slate-800/50 rounded-lg px-4 py-2 border border-slate-700/50">
               <Avatar className="w-8 h-8">
                 <AvatarImage src={user.picture} />
