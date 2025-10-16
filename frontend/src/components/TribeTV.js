@@ -502,7 +502,7 @@ const TribeTV = () => {
                         }
                       }}
                     >
-                      {video.source === 'youtube' ? video.channel_name : video.uploader_name}
+                      {video.source === 'youtube' ? (video.channel_name || 'Unknown Channel') : (video.uploader_name || 'Unknown Uploader')}
                       {video.source === 'youtube' && ' (YouTube)'}
                     </p>
                     <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
