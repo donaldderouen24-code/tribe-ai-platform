@@ -124,6 +124,18 @@ const TribeAIMusic = ({ audioEnabled = true }) => {
     audioRef.current.volume = isMuted ? 0 : volume;
   }, [volume, isMuted]);
 
+  // Handle audio enabled/disabled in split screen
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audioEnabled && isPlaying) {
+      // Mute audio when this panel is not active
+      audio.volume = 0;
+    } else if (audioEnabled) {
+      // Restore volume when this panel becomes active
+      audio.volume = isMuted ? 0 : volume;
+    }
+  }, [audioEnabled, isMuted, volume, isPlaying]);
+
   const handleError = (e) => {
     console.error('Audio error:', e);
     setIsPlaying(false);
