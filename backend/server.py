@@ -2191,17 +2191,33 @@ async def upload_video(
     file: UploadFile = File(...),
     user_email: str = Cookie(None)
 ):
-    """Upload a video to Tribe TV"""
+    """Upload a video to Tribe TV - Requires user account"""
     try:
-        # Get user info
-        user_id = "guest"
-        user_name = "Guest User"
+        # Require authentication
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Please create an account or login to upload videos")
         
-        if user_email:
-            user = await db.users.find_one({"email": user_email})
-            if user:
-                user_id = user["id"]
-                user_name = user.get("name", "User")
+        # Get user info
+        user = await db.users.find_one({"email": user_email})
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found. Please create an account.")
+        
+        user_id = user["id"]
+        user_name = user.get("name", "User")
+        
+        # Create or get user's channel
+        channel = await db.tv_channels.find_one({"user_id": user_id})
+        if not channel:
+            channel = {
+                "id": str(uuid.uuid4()),
+                "user_id": user_id,
+                "channel_name": user_name,
+                "description": "",
+                "subscribers": 0,
+                "total_views": 0,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.tv_channels.insert_one(channel)
         
         # Validate file type
         if not file.content_type.startswith('video/'):
