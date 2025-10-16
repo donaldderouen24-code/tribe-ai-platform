@@ -14,11 +14,14 @@ const API = `${BACKEND_URL}/api`;
 const TribeTV = () => {
   const [videos, setVideos] = useState([]);
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const [selectedChannel, setSelectedChannel] = useState(null);
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [uploading, setUploading] = useState(false);
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [userLiked, setUserLiked] = useState(false);
 
   // Upload form state
   const [uploadForm, setUploadForm] = useState({
