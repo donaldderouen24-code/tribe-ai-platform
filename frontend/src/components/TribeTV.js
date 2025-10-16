@@ -464,11 +464,32 @@ const TribeTV = () => {
                     loadComments(video.id);
                   }}
                 >
-                  <div className="h-48 bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center relative">
-                    <Play className="w-16 h-16 text-white/60" />
-                    <div className="absolute bottom-2 right-2 bg-black/80 px-2 py-1 rounded text-xs text-white">
-                      {Math.floor(video.duration / 60)}:{(video.duration % 60).toString().padStart(2, '0')}
-                    </div>
+                  <div 
+                    className="h-48 bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center relative"
+                    style={video.source === 'youtube' && video.thumbnail ? {
+                      backgroundImage: `url(${video.thumbnail})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center'
+                    } : {}}
+                  >
+                    {(!video.thumbnail || video.source !== 'youtube') && (
+                      <Play className="w-16 h-16 text-white/60" />
+                    )}
+                    {video.source === 'youtube' && (
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center hover:bg-black/20 transition-all">
+                        <Play className="w-16 h-16 text-white/90" />
+                      </div>
+                    )}
+                    {video.duration > 0 && (
+                      <div className="absolute bottom-2 right-2 bg-black/80 px-2 py-1 rounded text-xs text-white">
+                        {Math.floor(video.duration / 60)}:{(video.duration % 60).toString().padStart(2, '0')}
+                      </div>
+                    )}
+                    {video.source === 'youtube' && (
+                      <div className="absolute top-2 right-2 bg-red-600 px-2 py-1 rounded text-xs text-white font-bold">
+                        YouTube
+                      </div>
+                    )}
                   </div>
                   <div className="p-4">
                     <h3 className="font-bold text-slate-100 line-clamp-2 mb-2">{video.title}</h3>
