@@ -400,31 +400,73 @@ const Dashboard = ({ user, onLogout }) => {
       <main className="max-w-7xl mx-auto px-6 py-8" data-testid="dashboard-container">
         {splitScreenMode ? (
           /* Split Screen Layout */
-          <div className="grid grid-cols-2 gap-4">
-            {/* Left Panel */}
-            <div className="border-r border-slate-700/50 pr-4">
-              <Tabs value={leftTab} onValueChange={setLeftTab} className="w-full">
-                <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start mb-4 overflow-x-auto">
-                  <TabsTrigger value="music" className="text-xs"><Music className="w-3 h-3 mr-1" />Music</TabsTrigger>
-                  <TabsTrigger value="studio" className="text-xs"><Palette className="w-3 h-3 mr-1" />Studio</TabsTrigger>
-                  <TabsTrigger value="office" className="text-xs"><FileText className="w-3 h-3 mr-1" />Office</TabsTrigger>
-                  <TabsTrigger value="law" className="text-xs"><Scale className="w-3 h-3 mr-1" />Law</TabsTrigger>
-                </TabsList>
-                <SplitScreenPanel tabValue={leftTab} />
-              </Tabs>
+          <div>
+            {/* Audio Control Panel */}
+            <div className="mb-4 bg-slate-800/50 border border-slate-700/50 rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Volume2 className="w-5 h-5 text-cyan-400" />
+                  <span className="text-slate-300 font-medium">Audio Control</span>
+                </div>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => setActiveAudioPanel('left')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
+                      activeAudioPanel === 'left'
+                        ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950'
+                        : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700'
+                    }`}
+                  >
+                    {activeAudioPanel === 'left' ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                    <span className="text-sm font-medium">Left Panel</span>
+                  </button>
+                  <button
+                    onClick={() => setActiveAudioPanel('right')}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
+                      activeAudioPanel === 'right'
+                        ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950'
+                        : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700'
+                    }`}
+                  >
+                    {activeAudioPanel === 'right' ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                    <span className="text-sm font-medium">Right Panel</span>
+                  </button>
+                </div>
+              </div>
+              <p className="text-xs text-slate-500 mt-2">
+                {activeAudioPanel === 'left' 
+                  ? '🔊 Audio playing from Left Panel' 
+                  : '🔊 Audio playing from Right Panel'}
+              </p>
             </div>
 
-            {/* Right Panel */}
-            <div className="pl-4">
-              <Tabs value={rightTab} onValueChange={setRightTab} className="w-full">
-                <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start mb-4 overflow-x-auto">
-                  <TabsTrigger value="music" className="text-xs"><Music className="w-3 h-3 mr-1" />Music</TabsTrigger>
-                  <TabsTrigger value="studio" className="text-xs"><Palette className="w-3 h-3 mr-1" />Studio</TabsTrigger>
-                  <TabsTrigger value="office" className="text-xs"><FileText className="w-3 h-3 mr-1" />Office</TabsTrigger>
-                  <TabsTrigger value="law" className="text-xs"><Scale className="w-3 h-3 mr-1" />Law</TabsTrigger>
-                </TabsList>
-                <SplitScreenPanel tabValue={rightTab} />
-              </Tabs>
+            {/* Split Screen Panels */}
+            <div className="grid grid-cols-2 gap-4">
+              {/* Left Panel */}
+              <div className={`border-r border-slate-700/50 pr-4 ${activeAudioPanel !== 'left' ? 'opacity-60' : ''}`}>
+                <Tabs value={leftTab} onValueChange={setLeftTab} className="w-full">
+                  <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start mb-4 overflow-x-auto">
+                    <TabsTrigger value="music" className="text-xs"><Music className="w-3 h-3 mr-1" />Music</TabsTrigger>
+                    <TabsTrigger value="studio" className="text-xs"><Palette className="w-3 h-3 mr-1" />Studio</TabsTrigger>
+                    <TabsTrigger value="office" className="text-xs"><FileText className="w-3 h-3 mr-1" />Office</TabsTrigger>
+                    <TabsTrigger value="law" className="text-xs"><Scale className="w-3 h-3 mr-1" />Law</TabsTrigger>
+                  </TabsList>
+                  <SplitScreenPanel tabValue={leftTab} audioEnabled={activeAudioPanel === 'left'} />
+                </Tabs>
+              </div>
+
+              {/* Right Panel */}
+              <div className={`pl-4 ${activeAudioPanel !== 'right' ? 'opacity-60' : ''}`}>
+                <Tabs value={rightTab} onValueChange={setRightTab} className="w-full">
+                  <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start mb-4 overflow-x-auto">
+                    <TabsTrigger value="music" className="text-xs"><Music className="w-3 h-3 mr-1" />Music</TabsTrigger>
+                    <TabsTrigger value="studio" className="text-xs"><Palette className="w-3 h-3 mr-1" />Studio</TabsTrigger>
+                    <TabsTrigger value="office" className="text-xs"><FileText className="w-3 h-3 mr-1" />Office</TabsTrigger>
+                    <TabsTrigger value="law" className="text-xs"><Scale className="w-3 h-3 mr-1" />Law</TabsTrigger>
+                  </TabsList>
+                  <SplitScreenPanel tabValue={rightTab} audioEnabled={activeAudioPanel === 'right'} />
+                </Tabs>
+              </div>
             </div>
           </div>
         ) : (
