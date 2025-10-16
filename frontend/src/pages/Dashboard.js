@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Avatar, AvatarImage, AvatarFallback } from '../components/ui/avatar';
 import ShareButton from '../components/ShareButton';
+import SplitScreenPanel from '../components/SplitScreenPanel';
 import { shareBase64Image, shareText, downloadFile } from '../utils/shareUtils';
 import { OfflineIndicator } from '../hooks/useOnlineStatus';
 
