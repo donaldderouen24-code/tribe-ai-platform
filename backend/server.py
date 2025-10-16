@@ -2140,6 +2140,328 @@ async def create_dating_group(request: CreateGroupRequest, user_email: str = Coo
         if not user_email:
             raise HTTPException(status_code=401, detail="Not authenticated")
         
+
+
+# ==========================================
+# TRIBE TV - Complete Video Platform
+# ==========================================
+
+# Video upload directory
+VIDEO_UPLOAD_DIR = ROOT_DIR / "uploads" / "videos"
+VIDEO_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+# Tribe TV Models
+class VideoUpload(BaseModel):
+    title: str
+    description: str
+    category: str  # drama, comedy, action, kids, sports, political, news
+    thumbnail_url: Optional[str] = None
+    duration: Optional[int] = None  # in seconds
+    
+class VideoComment(BaseModel):
+    video_id: str
+    comment: str
+
+# Upload Video
+@api_router.post("/tv/upload")
+async def upload_video(
+    title: str = Form(...),
+    description: str = Form(...),
+    category: str = Form(...),
+    file: UploadFile = File(...),
+    user_email: str = Cookie(None)
+):
+    """Upload a video to Tribe TV"""
+    try:
+        # Get user info
+        user_id = "guest"
+        user_name = "Guest User"
+        
+        if user_email:
+            user = await db.users.find_one({"email": user_email})
+            if user:
+                user_id = user["id"]
+                user_name = user.get("name", "User")
+        
+        # Validate file type
+        if not file.content_type.startswith('video/'):
+            raise HTTPException(status_code=400, detail="Only video files are allowed")
+        
+        # Generate unique filename
+        video_id = str(uuid.uuid4())
+        file_extension = file.filename.split('.')[-1] if '.' in file.filename else 'mp4'
+        filename = f"{video_id}.{file_extension}"
+        file_path = VIDEO_UPLOAD_DIR / filename
+        
+        # Save video file
+        with open(file_path, "wb") as f:
+            content = await file.read()
+            f.write(content)
+        
+        # Create video document
+        video_data = {
+            "id": video_id,
+            "title": title,
+            "description": description,
+            "category": category,
+            "filename": filename,
+            "file_path": str(file_path),
+            "file_size": len(content),
+            "uploader_id": user_id,
+            "uploader_name": user_name,
+            "views": 0,
+            "likes": 0,
+            "dislikes": 0,
+            "comments_count": 0,
+            "thumbnail_url": None,
+            "duration": 0,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "is_live": False
+        }
+        
+        await db.tribe_tv_videos.insert_one(video_data)
+        
+        return {"message": "Video uploaded successfully", "video_id": video_id}
+        
+    except Exception as e:
+        logger.error(f"Video upload error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get Videos by Category
+@api_router.get("/tv/videos")
+async def get_videos(category: Optional[str] = None, search: Optional[str] = None, limit: int = 20, offset: int = 0):
+    """Get videos from Tribe TV"""
+    try:
+        query = {}
+        
+        if category:
+            query["category"] = category
+        
+        if search:
+            query["$or"] = [
+                {"title": {"$regex": search, "$options": "i"}},
+                {"description": {"$regex": search, "$options": "i"}}
+            ]
+        
+        videos = await db.tribe_tv_videos.find(query).sort("created_at", -1).skip(offset).limit(limit).to_list(length=limit)
+        
+        for video in videos:
+            video["_id"] = str(video["_id"])
+        
+        return {"videos": videos, "count": len(videos)}
+        
+    except Exception as e:
+        logger.error(f"Get videos error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Stream Video
+@api_router.get("/tv/stream/{video_id}")
+async def stream_video(video_id: str):
+    """Stream a video"""
+    try:
+        video = await db.tribe_tv_videos.find_one({"id": video_id})
+        if not video:
+            raise HTTPException(status_code=404, detail="Video not found")
+        
+        file_path = Path(video["file_path"])
+        if not file_path.exists():
+            raise HTTPException(status_code=404, detail="Video file not found")
+        
+        # Increment view count
+        await db.tribe_tv_videos.update_one(
+            {"id": video_id},
+            {"$inc": {"views": 1}}
+        )
+        
+        return FileResponse(file_path, media_type="video/mp4")
+        
+    except Exception as e:
+        logger.error(f"Stream video error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Like Video
+@api_router.post("/tv/like/{video_id}")
+async def like_video(video_id: str, user_email: str = Cookie(None)):
+    """Like a video"""
+    try:
+        await db.tribe_tv_videos.update_one(
+            {"id": video_id},
+            {"$inc": {"likes": 1}}
+        )
+        return {"message": "Video liked"}
+    except Exception as e:
+        logger.error(f"Like video error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Add Comment
+@api_router.post("/tv/comment")
+async def add_comment(request: VideoComment, user_email: str = Cookie(None)):
+    """Add a comment to a video"""
+    try:
+        user_id = "guest"
+        user_name = "Guest User"
+        
+        if user_email:
+            user = await db.users.find_one({"email": user_email})
+            if user:
+                user_id = user["id"]
+                user_name = user.get("name", "User")
+        
+        comment_data = {
+            "id": str(uuid.uuid4()),
+            "video_id": request.video_id,
+            "user_id": user_id,
+            "user_name": user_name,
+            "comment": request.comment,
+            "likes": 0,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.tribe_tv_comments.insert_one(comment_data)
+        
+        # Increment comments count
+        await db.tribe_tv_videos.update_one(
+            {"id": request.video_id},
+            {"$inc": {"comments_count": 1}}
+        )
+        
+        return {"message": "Comment added"}
+    except Exception as e:
+        logger.error(f"Add comment error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get Comments
+@api_router.get("/tv/comments/{video_id}")
+async def get_comments(video_id: str):
+    """Get comments for a video"""
+    try:
+        comments = await db.tribe_tv_comments.find({"video_id": video_id}).sort("created_at", -1).to_list(length=100)
+        
+        for comment in comments:
+            comment["_id"] = str(comment["_id"])
+        
+        return {"comments": comments}
+    except Exception as e:
+        logger.error(f"Get comments error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# ==========================================
+# AI HELP BOT
+# ==========================================
+
+class HelpBotQuery(BaseModel):
+    question: str
+    context: Optional[str] = None  # usage, technical, dating, general
+
+@api_router.post("/help/ask")
+async def help_bot_ask(request: HelpBotQuery):
+    """AI-powered help bot"""
+    try:
+        # Build context-specific system prompt
+        system_prompts = {
+            "usage": "You are a helpful assistant for Tribe AI platform. Help users understand how to use features like Alpha Chat, Image Generator, Tribe Dating, Tribe TV, etc. Be friendly and concise.",
+            "technical": "You are a technical support assistant for Tribe AI. Help troubleshoot errors, login issues, bugs, and technical problems. Provide step-by-step solutions.",
+            "dating": "You are a support assistant for Tribe Dating. Help users with profile creation, matching, messaging, safety features, and dating etiquette. Be professional and supportive.",
+            "general": "You are a helpful AI assistant for Tribe AI platform. Answer questions about features, troubleshoot issues, and provide guidance. Be friendly and helpful."
+        }
+        
+        system_prompt = system_prompts.get(request.context, system_prompts["general"])
+        
+        # Use Emergent LLM for intelligent responses
+        llm = LlmChat(api_key=EMERGENT_LLM_KEY, model="gpt-5-mini")
+        
+        messages = [
+            UserMessage(content=system_prompt),
+            UserMessage(content=f"User Question: {request.question}")
+        ]
+        
+        response = llm.send_messages(messages)
+        
+        return {"response": response.content, "context": request.context or "general"}
+        
+    except Exception as e:
+        logger.error(f"Help bot error: {str(e)}")
+        # Fallback response
+        return {
+            "response": "I'm here to help! Could you please rephrase your question or contact support@tribe.ai for assistance?",
+            "context": "error"
+        }
+
+# ==========================================
+# ENHANCED ALPHA CHAT (with coding abilities)
+# ==========================================
+
+class EnhancedChatRequest(BaseModel):
+    message: str
+    mode: str = "normal"  # normal, code, debug, analyze
+    code: Optional[str] = None
+    language: Optional[str] = None
+    session_id: str
+
+@api_router.post("/chat/enhanced")
+async def enhanced_alpha_chat(request: EnhancedChatRequest, user_email: str = Cookie(None)):
+    """Enhanced Alpha Chat with full coding abilities"""
+    try:
+        # Build mode-specific system prompt
+        mode_prompts = {
+            "normal": "You are Alpha, an intelligent AI assistant. Help the user with any questions or tasks.",
+            "code": "You are Alpha, an expert programmer. Generate high-quality code, explain it clearly, and follow best practices. Support all programming languages.",
+            "debug": "You are Alpha, a debugging expert. Analyze code, identify bugs, explain the issue, and provide fixes. Be thorough and clear.",
+            "analyze": "You are Alpha, a code analyst. Review code quality, architecture, performance, and security. Provide detailed insights and recommendations."
+        }
+        
+        system_prompt = mode_prompts.get(request.mode, mode_prompts["normal"])
+        
+        # Get conversation history
+        session_history = await db.chat_history.find(
+            {"session_id": request.session_id}
+        ).sort("timestamp", 1).limit(10).to_list(length=10)
+        
+        # Use GPT-5 for enhanced capabilities
+        llm = LlmChat(api_key=EMERGENT_LLM_KEY, model="gpt-5")
+        
+        messages = [UserMessage(content=system_prompt)]
+        
+        # Add conversation history
+        for msg in session_history:
+            messages.append(UserMessage(content=f"{msg['role']}: {msg['content']}"))
+        
+        # Add current message with code context if provided
+        current_msg = request.message
+        if request.code:
+            current_msg = f"Code ({request.language or 'unknown'}):\n```\n{request.code}\n```\n\nQuestion: {request.message}"
+        
+        messages.append(UserMessage(content=f"User: {current_msg}"))
+        
+        response = llm.send_messages(messages)
+        
+        # Save to history
+        await db.chat_history.insert_one({
+            "session_id": request.session_id,
+            "role": "user",
+            "content": request.message,
+            "mode": request.mode,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        })
+        
+        await db.chat_history.insert_one({
+            "session_id": request.session_id,
+            "role": "assistant",
+            "content": response.content,
+            "mode": request.mode,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        })
+        
+        return {
+            "response": response.content,
+            "mode": request.mode,
+            "session_id": request.session_id
+        }
+        
+    except Exception as e:
+        logger.error(f"Enhanced chat error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
         my_profile = await db.dating_profiles.find_one({"email": user_email})
         if not my_profile:
             raise HTTPException(status_code=404, detail="Create your profile first")
