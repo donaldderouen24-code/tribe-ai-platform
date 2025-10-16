@@ -12,7 +12,7 @@ from typing import Dict, Any, Optional
 import uuid
 
 # Configuration
-BASE_URL = "https://allai-workspace.preview.emergentagent.com/api"
+BASE_URL = "https://tribe-multiverse.preview.emergentagent.com/api"
 TEST_USER_EMAIL = "test.user@tribeai.com"
 TEST_USER_PASSWORD = "SecurePassword123!"
 TEST_USER_NAME = "Test User"
