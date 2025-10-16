@@ -7,7 +7,7 @@ import { Input } from './ui/input';
 import { Slider } from './ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
-const TribeAIMusic = () => {
+const TribeAIMusic = ({ audioEnabled = true }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentStation, setCurrentStation] = useState(null);
   const [volume, setVolume] = useState(0.7);
