@@ -833,15 +833,26 @@ class TribeAITester:
             ("Authentication - Login", self.test_auth_login),
             ("Authentication - Session", self.test_auth_session),
             
-            # Alpha Chat tests
+            # Alpha Chat tests (Existing Features Regression Testing)
             ("Alpha Chat - GPT-5", self.test_chat_gpt5),
             ("Alpha Chat - Claude", self.test_chat_claude),
             ("Alpha Chat - Gemini", self.test_chat_gemini),
             
-            # Image Generation
+            # Translation Feature Tests
+            ("Translation - English to Spanish", self.test_translation_spanish),
+            ("Translation - English to French", self.test_translation_french),
+            
+            # Export Chat History Tests
+            ("Export Chat History - PDF", self.test_export_chat_history_pdf),
+            ("Export Chat History - TXT", self.test_export_chat_history_txt),
+            
+            # User Statistics Tests
+            ("User Statistics Dashboard", self.test_user_statistics),
+            
+            # Image Generation (Existing Features Regression Testing)
             ("Image Generation", self.test_image_generation),
             
-            # Code Assistant
+            # Code Assistant (Existing Features Regression Testing)
             ("Code Assistant - Python", self.test_code_assistant_python),
             ("Code Assistant - JavaScript", self.test_code_assistant_javascript),
             
