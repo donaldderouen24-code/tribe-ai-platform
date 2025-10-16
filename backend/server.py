@@ -2150,6 +2150,121 @@ async def create_dating_group(request: CreateGroupRequest, user_email: str = Coo
             "members": [my_profile["user_id"]],
             "moderators": [my_profile["user_id"]],
             **request.dict(),
+
+
+# YouTube API Integration
+try:
+    from googleapiclient.discovery import build
+    from googleapiclient.errors import HttpError
+    YOUTUBE_AVAILABLE = True
+except ImportError:
+    YOUTUBE_AVAILABLE = False
+    logger.warning("YouTube API not available - install google-api-python-client")
+
+# YouTube Search
+@api_router.get("/youtube/search")
+async def youtube_search(
+    query: str,
+    category: str = "all",  # all, music, trending
+    max_results: int = 20
+):
+    """Search YouTube videos"""
+    try:
+        if not YOUTUBE_AVAILABLE:
+            raise HTTPException(status_code=503, detail="YouTube API not available")
+        
+        # Get API key from environment (user will need to provide their own)
+        api_key = os.environ.get("YOUTUBE_API_KEY", "")
+        if not api_key:
+            return {
+                "videos": [],
+                "message": "YouTube API key not configured. Using user uploads only."
+            }
+        
+        youtube = build("youtube", "v3", developerKey=api_key, cache_discovery=False)
+        
+        # Build search parameters
+        search_params = {
+            "part": "snippet",
+            "q": query,
+            "type": "video",
+            "maxResults": max_results,
+            "videoEmbeddable": "true"
+        }
+        
+        # Add category-specific filters
+        if category == "music":
+            search_params["videoCategoryId"] = "10"  # Music category
+        
+        request = youtube.search().list(**search_params)
+        response = request.execute()
+        
+        videos = []
+        for item in response.get("items", []):
+            videos.append({
+                "id": item["id"]["videoId"],
+                "title": item["snippet"]["title"],
+                "description": item["snippet"]["description"],
+                "channel_name": item["snippet"]["channelTitle"],
+                "channel_id": item["snippet"]["channelId"],
+                "thumbnail": item["snippet"]["thumbnails"]["high"]["url"],
+                "published_at": item["snippet"]["publishedAt"],
+                "source": "youtube"
+            })
+        
+        return {"videos": videos, "source": "youtube"}
+        
+    except HttpError as e:
+        logger.error(f"YouTube API error: {str(e)}")
+        if "quotaExceeded" in str(e):
+            raise HTTPException(status_code=429, detail="YouTube API quota exceeded")
+        raise HTTPException(status_code=400, detail="YouTube API error")
+    except Exception as e:
+        logger.error(f"YouTube search error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get YouTube Video Details
+@api_router.get("/youtube/video/{video_id}")
+async def get_youtube_video(video_id: str):
+    """Get YouTube video details"""
+    try:
+        if not YOUTUBE_AVAILABLE:
+            raise HTTPException(status_code=503, detail="YouTube API not available")
+        
+        api_key = os.environ.get("YOUTUBE_API_KEY", "")
+        if not api_key:
+            raise HTTPException(status_code=503, detail="YouTube API key not configured")
+        
+        youtube = build("youtube", "v3", developerKey=api_key, cache_discovery=False)
+        
+        request = youtube.videos().list(
+            part="snippet,statistics",
+            id=video_id
+        )
+        response = request.execute()
+        
+        if not response.get("items"):
+            raise HTTPException(status_code=404, detail="Video not found")
+        
+        item = response["items"][0]
+        
+        return {
+            "id": video_id,
+            "title": item["snippet"]["title"],
+            "description": item["snippet"]["description"],
+            "channel_name": item["snippet"]["channelTitle"],
+            "channel_id": item["snippet"]["channelId"],
+            "thumbnail": item["snippet"]["thumbnails"]["high"]["url"],
+            "view_count": int(item["statistics"].get("viewCount", 0)),
+            "like_count": int(item["statistics"].get("likeCount", 0)),
+            "comment_count": int(item["statistics"].get("commentCount", 0)),
+            "source": "youtube"
+        }
+        
+    except Exception as e:
+        logger.error(f"YouTube video details error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
             "created_at": datetime.now(timezone.utc).isoformat(),
             "is_active": True
         }
