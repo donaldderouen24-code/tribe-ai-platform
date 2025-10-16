@@ -303,30 +303,30 @@ const Dashboard = ({ user, onLogout }) => {
             </TabsList>
             
             {/* Second Row */}
-            <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start">
-              <TabsTrigger value="language" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950" data-testid="tab-language">
+            <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start overflow-x-auto">
+              <TabsTrigger value="dating" data-testid="tab-dating" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-red-500 data-[state=active]:text-white flex-shrink-0">
+                <Heart className="w-4 h-4 mr-2" />
+                Tribe Dating
+              </TabsTrigger>
+              <TabsTrigger value="language" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-500 data-[state=active]:text-slate-950 flex-shrink-0" data-testid="tab-language">
                 <Globe className="w-4 h-4 mr-2" />
                 Learn Languages
               </TabsTrigger>
-              <TabsTrigger value="music" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-slate-950" data-testid="tab-music">
+              <TabsTrigger value="music" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-slate-950 flex-shrink-0" data-testid="tab-music">
                 <Music className="w-4 h-4 mr-2" />
                 Tribe AI Music
               </TabsTrigger>
-              <TabsTrigger value="law" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-slate-950" data-testid="tab-law">
+              <TabsTrigger value="law" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-500 data-[state=active]:text-slate-950 flex-shrink-0" data-testid="tab-law">
                 <Scale className="w-4 h-4 mr-2" />
                 Law Library
               </TabsTrigger>
-              <TabsTrigger value="office" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-slate-950" data-testid="tab-office">
+              <TabsTrigger value="office" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-slate-950 flex-shrink-0" data-testid="tab-office">
                 <FileText className="w-4 h-4 mr-2" />
                 Tribe Office
               </TabsTrigger>
-              <TabsTrigger value="studio" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-slate-950" data-testid="tab-studio">
+              <TabsTrigger value="studio" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-slate-950 flex-shrink-0" data-testid="tab-studio">
                 <Palette className="w-4 h-4 mr-2" />
                 Tribe Studio
-              </TabsTrigger>
-              <TabsTrigger value="dating" data-testid="tab-dating" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-red-500 data-[state=active]:text-white">
-                <Heart className="w-5 h-5 mr-2" />
-                Tribe Dating
               </TabsTrigger>
             </TabsList>
           </div>
