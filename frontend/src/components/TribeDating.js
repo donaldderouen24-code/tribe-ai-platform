@@ -249,7 +249,9 @@ const TribeDating = () => {
 
   const likeProfile = async (userId) => {
     try {
-      const response = await axios.post(`${API}/dating/like/${userId}`);
+      const response = await axios.post(`${API}/dating/like/${userId}`, {}, {
+        withCredentials: true
+      });
       if (response.data.matched) {
         toast.success('🎉 It\'s a match!');
         loadMatches();
