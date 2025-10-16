@@ -2322,13 +2322,146 @@ async def stream_video(video_id: str):
 async def like_video(video_id: str, user_email: str = Cookie(None)):
     """Like a video"""
     try:
-        await db.tribe_tv_videos.update_one(
-            {"id": video_id},
-            {"$inc": {"likes": 1}}
-        )
-        return {"message": "Video liked"}
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Please login to like videos")
+        
+        user = await db.users.find_one({"email": user_email})
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        user_id = user["id"]
+        
+        # Check if already liked
+        video = await db.tribe_tv_videos.find_one({"id": video_id})
+        if user_id in video.get("liked_by", []):
+            # Unlike
+            await db.tribe_tv_videos.update_one(
+                {"id": video_id},
+                {
+                    "$pull": {"liked_by": user_id},
+                    "$inc": {"likes": -1}
+                }
+            )
+            return {"message": "Like removed", "liked": False}
+        else:
+            # Like
+            await db.tribe_tv_videos.update_one(
+                {"id": video_id},
+                {
+                    "$addToSet": {"liked_by": user_id},
+                    "$inc": {"likes": 1}
+                }
+            )
+            return {"message": "Video liked", "liked": True}
     except Exception as e:
         logger.error(f"Like video error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Subscribe to Channel
+@api_router.post("/tv/subscribe/{channel_id}")
+async def subscribe_channel(channel_id: str, user_email: str = Cookie(None)):
+    """Subscribe to a channel"""
+    try:
+        if not user_email:
+            raise HTTPException(status_code=401, detail="Please login to subscribe")
+        
+        user = await db.users.find_one({"email": user_email})
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        user_id = user["id"]
+        
+        # Check if already subscribed
+        subscription = await db.tv_subscriptions.find_one({
+            "user_id": user_id,
+            "channel_id": channel_id
+        })
+        
+        if subscription:
+            # Unsubscribe
+            await db.tv_subscriptions.delete_one({
+                "user_id": user_id,
+                "channel_id": channel_id
+            })
+            await db.tv_channels.update_one(
+                {"id": channel_id},
+                {"$inc": {"subscribers": -1}}
+            )
+            return {"message": "Unsubscribed", "subscribed": False}
+        else:
+            # Subscribe
+            sub_data = {
+                "id": str(uuid.uuid4()),
+                "user_id": user_id,
+                "channel_id": channel_id,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.tv_subscriptions.insert_one(sub_data)
+            await db.tv_channels.update_one(
+                {"id": channel_id},
+                {"$inc": {"subscribers": 1}}
+            )
+            return {"message": "Subscribed", "subscribed": True}
+    except Exception as e:
+        logger.error(f"Subscribe error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Get Channel Info
+@api_router.get("/tv/channel/{channel_id}")
+async def get_channel(channel_id: str, user_email: str = Cookie(None)):
+    """Get channel information"""
+    try:
+        channel = await db.tv_channels.find_one({"id": channel_id})
+        if not channel:
+            raise HTTPException(status_code=404, detail="Channel not found")
+        
+        channel["_id"] = str(channel["_id"])
+        
+        # Get channel's videos
+        videos = await db.tribe_tv_videos.find({"channel_id": channel_id}).sort("created_at", -1).to_list(length=20)
+        for video in videos:
+            video["_id"] = str(video["_id"])
+        
+        channel["videos"] = videos
+        
+        # Check if user is subscribed
+        is_subscribed = False
+        if user_email:
+            user = await db.users.find_one({"email": user_email})
+            if user:
+                subscription = await db.tv_subscriptions.find_one({
+                    "user_id": user["id"],
+                    "channel_id": channel_id
+                })
+                is_subscribed = subscription is not None
+        
+        channel["is_subscribed"] = is_subscribed
+        
+        return {"channel": channel}
+    except Exception as e:
+        logger.error(f"Get channel error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Check if user is subscribed
+@api_router.get("/tv/subscribed/{channel_id}")
+async def check_subscription(channel_id: str, user_email: str = Cookie(None)):
+    """Check if user is subscribed to channel"""
+    try:
+        if not user_email:
+            return {"subscribed": False}
+        
+        user = await db.users.find_one({"email": user_email})
+        if not user:
+            return {"subscribed": False}
+        
+        subscription = await db.tv_subscriptions.find_one({
+            "user_id": user["id"],
+            "channel_id": channel_id
+        })
+        
+        return {"subscribed": subscription is not None}
+    except Exception as e:
+        logger.error(f"Check subscription error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
 # Add Comment
