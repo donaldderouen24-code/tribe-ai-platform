@@ -254,7 +254,8 @@ const Dashboard = ({ user, onLogout }) => {
 
     try {
       const response = await axios.post(`${API}/chat/export`, {
-        session_id: chatSessionId
+        session_id: chatSessionId,
+        format: 'pdf'
       }, {
         responseType: 'blob'
       });
