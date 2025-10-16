@@ -165,12 +165,32 @@ const TribeTV = () => {
     }
 
     try {
-      const response = await axios.get(`${API}/tv/videos`, {
-        params: { search: searchQuery }
-      });
-      setVideos(response.data.videos || []);
+      // Search both YouTube and user uploads
+      const [youtubeRes, userRes] = await Promise.all([
+        axios.get(`${API}/youtube/search`, {
+          params: { 
+            query: searchQuery, 
+            category: activeCategory === 'all' ? 'all' : activeCategory,
+            max_results: 10
+          }
+        }).catch(() => ({ data: { videos: [] } })),
+        axios.get(`${API}/tv/videos`, {
+          params: { search: searchQuery }
+        }).catch(() => ({ data: { videos: [] } }))
+      ]);
+
+      const youtubeVideos = youtubeRes.data.videos || [];
+      const userVideos = userRes.data.videos || [];
+      
+      // Combine results - YouTube first, then user uploads
+      setVideos([...youtubeVideos, ...userVideos]);
+      
+      if (youtubeVideos.length > 0) {
+        toast.success(`Found ${youtubeVideos.length} YouTube videos + ${userVideos.length} user uploads`);
+      }
     } catch (error) {
       console.error('Search error:', error);
+      toast.error('Search failed');
     }
   };
 
