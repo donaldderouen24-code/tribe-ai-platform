@@ -1072,6 +1072,7 @@ const Dashboard = ({ user, onLogout }) => {
             </Card>
           </TabsContent>
         </Tabs>
+        )}
       </main>
     </div>
   );
