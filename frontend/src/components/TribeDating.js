@@ -174,17 +174,24 @@ const TribeDating = () => {
         withCredentials: true
       });
       
+      // Store guest email in localStorage if provided
+      if (response.data.user_email) {
+        localStorage.setItem('tribe_dating_email', response.data.user_email);
+      }
+      
       toast.success('🎉 Profile created! Welcome to Tribe Dating!');
-      await checkProfile();
+      
+      // Set profile immediately to avoid extra API call
+      if (response.data.profile) {
+        setMyProfile(response.data.profile);
+        setHasProfile(true);
+        setActiveSection(response.data.profile.religious_section);
+        await loadProfiles(response.data.profile.religious_section);
+      }
     } catch (error) {
       console.error('Create profile error:', error);
       const errorMsg = error.response?.data?.detail || error.message || 'Failed to create profile';
       toast.error(errorMsg);
-      
-      // If authentication error, show helpful message
-      if (error.response?.status === 401) {
-        toast.error('Please login or use Guest mode first');
-      }
     } finally {
       setLoading(false);
     }
