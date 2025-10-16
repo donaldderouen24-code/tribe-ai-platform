@@ -476,13 +476,24 @@ const Dashboard = ({ user, onLogout }) => {
                 </h2>
                 <div className="flex items-center gap-3">
                   {chatHistory.length > 0 && (
-                    <ShareButton
-                      onClick={handleShareChat}
-                      variant="outline"
-                      size="sm"
-                      className="text-cyan-400 border-cyan-400/30 hover:border-cyan-400"
-                      label="Share Chat"
-                    />
+                    <>
+                      <Button
+                        onClick={handleExportChat}
+                        variant="outline"
+                        size="sm"
+                        className="text-green-400 border-green-400/30 hover:border-green-400"
+                      >
+                        <Download className="w-4 h-4 mr-2" />
+                        Export PDF
+                      </Button>
+                      <ShareButton
+                        onClick={handleShareChat}
+                        variant="outline"
+                        size="sm"
+                        className="text-cyan-400 border-cyan-400/30 hover:border-cyan-400"
+                        label="Share Chat"
+                      />
+                    </>
                   )}
                   <Select value={chatModel} onValueChange={setChatModel}>
                     <SelectTrigger className="w-64 bg-slate-800 border-slate-600 text-slate-100">
