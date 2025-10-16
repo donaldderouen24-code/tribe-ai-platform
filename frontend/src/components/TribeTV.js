@@ -289,12 +289,12 @@ const TribeTV = () => {
               <div className="flex items-center justify-between mb-6 pb-6 border-b border-slate-700">
                 <div className="flex items-center gap-4">
                   <div className="w-24 h-24 bg-gradient-to-br from-red-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-4xl">
-                    {selectedChannel.channel_name.charAt(0)}
+                    {selectedChannel?.channel_name?.charAt(0) || 'C'}
                   </div>
                   <div>
-                    <h2 className="text-3xl font-bold text-slate-100">{selectedChannel.channel_name}</h2>
-                    <p className="text-slate-400">{selectedChannel.subscribers} subscribers • {selectedChannel.videos?.length || 0} videos</p>
-                    {selectedChannel.description && (
+                    <h2 className="text-3xl font-bold text-slate-100">{selectedChannel?.channel_name || 'Unknown Channel'}</h2>
+                    <p className="text-slate-400">{selectedChannel?.subscribers || 0} subscribers • {selectedChannel?.videos?.length || 0} videos</p>
+                    {selectedChannel?.description && (
                       <p className="text-slate-300 mt-2">{selectedChannel.description}</p>
                     )}
                   </div>
