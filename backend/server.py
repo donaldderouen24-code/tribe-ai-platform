@@ -2275,18 +2275,6 @@ async def get_youtube_video(video_id: str):
         logger.error(f"YouTube video details error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "is_active": True
-        }
-        
-        await db.dating_groups.insert_one(group_data)
-        
-        return {"message": "Group created", "group_id": group_data["id"]}
-        
-    except Exception as e:
-        logger.error(f"Create group error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
-
 # ==========================================
 # TRIBE TV - Complete Video Platform
 # ==========================================
