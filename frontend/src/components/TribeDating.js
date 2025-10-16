@@ -727,23 +727,33 @@ const TribeDating = () => {
               {matches.map(match => (
                 <Card 
                   key={match.match_id} 
-                  className="bg-slate-900/50 border-slate-700/50 p-4 cursor-pointer hover:border-pink-500/50 transition-all"
+                  className="bg-slate-900/50 border-slate-700/50 overflow-hidden cursor-pointer hover:border-pink-500/50 transition-all"
                   onClick={() => {
                     setSelectedMatch(match);
                     loadConversation(match.profile.user_id);
                   }}
                 >
-                  <div className="flex items-center gap-3 mb-3">
-                    <Avatar className="w-16 h-16">
-                      <AvatarFallback className="bg-gradient-to-br from-pink-500 to-red-500 text-white text-xl">
+                  <div 
+                    className="h-32 flex items-center justify-center"
+                    style={{
+                      backgroundImage: `linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url(${getRandomCoupleImage(match.profile.religious_section)})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center'
+                    }}
+                  >
+                    <Avatar className="w-20 h-20 border-4 border-white/20">
+                      <AvatarFallback className="bg-gradient-to-br from-pink-500 to-red-500 text-white text-2xl">
                         {match.profile.display_name.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
-                    <div>
-                      <h3 className="font-bold text-slate-100">{match.profile.display_name}, {match.profile.age}</h3>
-                      <p className="text-xs text-slate-400">{match.profile.city}</p>
-                    </div>
                   </div>
+                  <div className="p-4">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div>
+                        <h3 className="font-bold text-slate-100">{match.profile.display_name}, {match.profile.age}</h3>
+                        <p className="text-xs text-slate-400">{match.profile.city}</p>
+                      </div>
+                    </div>
                   <p className="text-sm text-slate-300 line-clamp-2">{match.profile.bio}</p>
                   <Button className="w-full mt-3 bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border-0">
                     <MessageCircle className="w-4 h-4 mr-2" />
