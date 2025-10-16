@@ -26,14 +26,69 @@ const TribeDating = () => {
   const [messages, setMessages] = useState([]);
   const [messageText, setMessageText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [liveUsers, setLiveUsers] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
 
-  // Religious sections
+  // Religious sections with curated couple images
   const sections = [
-    { id: 'plenty_of_jews', name: 'Plenty of Jews', icon: '✡️', color: 'blue' },
-    { id: 'christians_of_light', name: 'Christians of the Light', icon: '✝️', color: 'purple' },
-    { id: 'islam', name: 'Islam', icon: '☪️', color: 'green' },
-    { id: 'dating_for_all', name: 'Dating for All', icon: '🌍', color: 'pink' }
+    { 
+      id: 'plenty_of_jews', 
+      name: 'Plenty of Jews', 
+      icon: '✡️', 
+      color: 'blue',
+      bannerImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&h=400&fit=crop',
+      coupleImages: [
+        'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=400&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?w=400&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1581403341630-a6e0b9d2d257?w=400&h=400&fit=crop'
+      ]
+    },
+    { 
+      id: 'christians_of_light', 
+      name: 'Christians of the Light', 
+      icon: '✝️', 
+      color: 'purple',
+      bannerImage: 'https://images.unsplash.com/photo-1516589091380-5d8e87df6999?w=1200&h=400&fit=crop',
+      coupleImages: [
+        'https://images.unsplash.com/photo-1524638431109-93d95c968f03?w=400&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1606216794079-e36d480c66a6?w=400&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?w=400&h=400&fit=crop'
+      ]
+    },
+    { 
+      id: 'islam', 
+      name: 'Islam', 
+      icon: '☪️', 
+      color: 'green',
+      bannerImage: 'https://images.unsplash.com/photo-1583952734752-80b8d2895ab7?w=1200&h=400&fit=crop',
+      coupleImages: [
+        'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=400&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=400&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1616529735477-691456b9649a?w=400&h=400&fit=crop'
+      ]
+    },
+    { 
+      id: 'dating_for_all', 
+      name: 'Dating for All', 
+      icon: '🌍', 
+      color: 'pink',
+      bannerImage: 'https://images.unsplash.com/photo-1522543558187-768b6df7c25c?w=1200&h=400&fit=crop',
+      coupleImages: [
+        'https://images.unsplash.com/photo-1521747116042-5a810fda9664?w=400&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1484863137850-59afcfe05386?w=400&h=400&fit=crop'
+      ]
+    }
   ];
+
+  // Get random couple image for section
+  const getRandomCoupleImage = (sectionId) => {
+    const section = sections.find(s => s.id === sectionId);
+    if (section && section.coupleImages.length > 0) {
+      return section.coupleImages[Math.floor(Math.random() * section.coupleImages.length)];
+    }
+    return 'https://images.unsplash.com/photo-1522543558187-768b6df7c25c?w=400&h=400&fit=crop';
+  };
 
   // Profile creation form state
   const [profileForm, setProfileForm] = useState({
