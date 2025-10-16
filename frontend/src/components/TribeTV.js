@@ -239,7 +239,74 @@ const TribeTV = () => {
 
         {/* Browse Tab */}
         <TabsContent value="browse" className="space-y-4">
-          {selectedVideo ? (
+          {selectedChannel ? (
+            <Card className="bg-slate-900/50 border-slate-700/50 p-6">
+              <Button onClick={() => setSelectedChannel(null)} variant="outline" className="mb-4">
+                ← Back to videos
+              </Button>
+              
+              {/* Channel Header */}
+              <div className="flex items-center justify-between mb-6 pb-6 border-b border-slate-700">
+                <div className="flex items-center gap-4">
+                  <div className="w-24 h-24 bg-gradient-to-br from-red-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-4xl">
+                    {selectedChannel.channel_name.charAt(0)}
+                  </div>
+                  <div>
+                    <h2 className="text-3xl font-bold text-slate-100">{selectedChannel.channel_name}</h2>
+                    <p className="text-slate-400">{selectedChannel.subscribers} subscribers • {selectedChannel.videos?.length || 0} videos</p>
+                    {selectedChannel.description && (
+                      <p className="text-slate-300 mt-2">{selectedChannel.description}</p>
+                    )}
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => handleSubscribe(selectedChannel.id)}
+                  className={`${
+                    isSubscribed 
+                      ? 'bg-slate-600 hover:bg-slate-700' 
+                      : 'bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600'
+                  } text-white px-8 py-6 text-lg`}
+                >
+                  {isSubscribed ? '✓ Subscribed' : 'Subscribe'}
+                </Button>
+              </div>
+
+              {/* Channel Videos */}
+              <div>
+                <h3 className="text-xl font-bold text-slate-100 mb-4">Videos</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {selectedChannel.videos?.map(video => (
+                    <Card
+                      key={video.id}
+                      className="bg-slate-800/50 border-slate-700/50 overflow-hidden hover:border-red-500/50 transition-all cursor-pointer"
+                      onClick={() => {
+                        setSelectedVideo(video);
+                        setSelectedChannel(null);
+                        loadComments(video.id);
+                      }}
+                    >
+                      <div className="h-40 bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center relative">
+                        <Play className="w-12 h-12 text-white/60" />
+                      </div>
+                      <div className="p-3">
+                        <h4 className="font-bold text-slate-100 text-sm line-clamp-2">{video.title}</h4>
+                        <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+                          <span className="flex items-center gap-1">
+                            <Eye className="w-3 h-3" />
+                            {video.views}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <ThumbsUp className="w-3 h-3" />
+                            {video.likes}
+                          </span>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          ) : selectedVideo ? (
             <Card className="bg-slate-900/50 border-slate-700/50 p-6">
               <Button onClick={() => setSelectedVideo(null)} variant="outline" className="mb-4">
                 ← Back to videos
