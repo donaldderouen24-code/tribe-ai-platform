@@ -497,10 +497,13 @@ const TribeTV = () => {
                       className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
-                        loadChannel(video.channel_id);
+                        if (video.source !== 'youtube' && video.channel_id) {
+                          loadChannel(video.channel_id);
+                        }
                       }}
                     >
-                      {video.uploader_name}
+                      {video.source === 'youtube' ? video.channel_name : video.uploader_name}
+                      {video.source === 'youtube' && ' (YouTube)'}
                     </p>
                     <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
                       <span className="flex items-center gap-1">
