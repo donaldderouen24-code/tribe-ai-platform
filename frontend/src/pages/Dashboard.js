@@ -45,6 +45,7 @@ const Dashboard = ({ user, onLogout }) => {
   const [splitScreenMode, setSplitScreenMode] = useState(false);
   const [leftTab, setLeftTab] = useState('chat');
   const [rightTab, setRightTab] = useState('music');
+  const [activeAudioPanel, setActiveAudioPanel] = useState('right'); // 'left' or 'right'
   
   // Chat state
   const [chatModel, setChatModel] = useState('gpt-5');
