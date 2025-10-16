@@ -424,6 +424,14 @@ const Dashboard = ({ user, onLogout }) => {
             
             {/* Second Row */}
             <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start overflow-x-auto">
+              <TabsTrigger value="translate" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-slate-950 flex-shrink-0" data-testid="tab-translate">
+                <Globe className="w-4 h-4 mr-2" />
+                Translation
+              </TabsTrigger>
+              <TabsTrigger value="stats" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-yellow-500 data-[state=active]:to-orange-500 data-[state=active]:text-slate-950 flex-shrink-0" data-testid="tab-stats">
+                <BarChart3 className="w-4 h-4 mr-2" />
+                My Stats
+              </TabsTrigger>
               <TabsTrigger value="dating" data-testid="tab-dating" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-red-500 data-[state=active]:text-white flex-shrink-0">
                 <Heart className="w-4 h-4 mr-2" />
                 Tribe Dating
