@@ -324,6 +324,10 @@ const Dashboard = ({ user, onLogout }) => {
                 <Palette className="w-4 h-4 mr-2" />
                 Tribe Studio
               </TabsTrigger>
+              <TabsTrigger value="dating" data-testid="tab-dating" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-red-500 data-[state=active]:text-white">
+                <Heart className="w-5 h-5 mr-2" />
+                Tribe Dating
+              </TabsTrigger>
             </TabsList>
           </div>
 
