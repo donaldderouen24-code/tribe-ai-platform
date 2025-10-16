@@ -66,6 +66,16 @@ const Dashboard = ({ user, onLogout }) => {
   const [codeResponse, setCodeResponse] = useState('');
   const [codeLoading, setCodeLoading] = useState(false);
 
+  // Translation state
+  const [translationText, setTranslationText] = useState('');
+  const [translationLanguage, setTranslationLanguage] = useState('es');
+  const [translationResult, setTranslationResult] = useState('');
+  const [translationLoading, setTranslationLoading] = useState(false);
+
+  // User Stats state
+  const [userStats, setUserStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+
   // Handle Chat
   const handleSendMessage = async () => {
     if (!chatMessage.trim()) return;
