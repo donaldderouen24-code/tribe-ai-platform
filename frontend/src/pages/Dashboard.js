@@ -402,28 +402,26 @@ const Dashboard = ({ user, onLogout }) => {
             {/* Left Panel */}
             <div className="border-r border-slate-700/50 pr-4">
               <Tabs value={leftTab} onValueChange={setLeftTab} className="w-full">
-                <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start mb-4">
-                  <TabsTrigger value="chat" className="text-xs"><MessageSquare className="w-3 h-3 mr-1" />Chat</TabsTrigger>
+                <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start mb-4 overflow-x-auto">
                   <TabsTrigger value="music" className="text-xs"><Music className="w-3 h-3 mr-1" />Music</TabsTrigger>
                   <TabsTrigger value="studio" className="text-xs"><Palette className="w-3 h-3 mr-1" />Studio</TabsTrigger>
                   <TabsTrigger value="office" className="text-xs"><FileText className="w-3 h-3 mr-1" />Office</TabsTrigger>
                   <TabsTrigger value="law" className="text-xs"><Scale className="w-3 h-3 mr-1" />Law</TabsTrigger>
                 </TabsList>
-                {renderTabContent(leftTab)}
+                <SplitScreenPanel tabValue={leftTab} />
               </Tabs>
             </div>
 
             {/* Right Panel */}
             <div className="pl-4">
               <Tabs value={rightTab} onValueChange={setRightTab} className="w-full">
-                <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start mb-4">
-                  <TabsTrigger value="chat" className="text-xs"><MessageSquare className="w-3 h-3 mr-1" />Chat</TabsTrigger>
+                <TabsList className="bg-slate-800/50 border border-slate-700/50 p-1 w-full justify-start mb-4 overflow-x-auto">
                   <TabsTrigger value="music" className="text-xs"><Music className="w-3 h-3 mr-1" />Music</TabsTrigger>
                   <TabsTrigger value="studio" className="text-xs"><Palette className="w-3 h-3 mr-1" />Studio</TabsTrigger>
                   <TabsTrigger value="office" className="text-xs"><FileText className="w-3 h-3 mr-1" />Office</TabsTrigger>
                   <TabsTrigger value="law" className="text-xs"><Scale className="w-3 h-3 mr-1" />Law</TabsTrigger>
                 </TabsList>
-                {renderTabContent(rightTab)}
+                <SplitScreenPanel tabValue={rightTab} />
               </Tabs>
             </div>
           </div>
