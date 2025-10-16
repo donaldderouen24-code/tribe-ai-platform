@@ -266,7 +266,9 @@ const TribeDating = () => {
 
   const loadConversation = async (userId) => {
     try {
-      const response = await axios.get(`${API}/dating/messages/${userId}`);
+      const response = await axios.get(`${API}/dating/messages/${userId}`, {
+        withCredentials: true
+      });
       setMessages(response.data.messages || []);
     } catch (error) {
       console.error('Load conversation error:', error);
