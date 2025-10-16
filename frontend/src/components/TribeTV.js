@@ -257,19 +257,50 @@ const TribeTV = () => {
               <div className="space-y-4">
                 <div>
                   <h3 className="text-2xl font-bold text-slate-100">{selectedVideo.title}</h3>
-                  <p className="text-slate-400 text-sm">
-                    {selectedVideo.uploader_name} • {selectedVideo.views} views
-                  </p>
+                  <div className="flex items-center justify-between mt-2">
+                    <p className="text-slate-400 text-sm">
+                      {selectedVideo.views} views
+                    </p>
+                    <div className="flex gap-2">
+                      <Button 
+                        onClick={() => handleLike(selectedVideo.id)} 
+                        variant="outline" 
+                        className={`flex items-center gap-2 ${userLiked ? 'bg-red-500/20 border-red-500' : ''}`}
+                      >
+                        <ThumbsUp className={`w-4 h-4 ${userLiked ? 'fill-red-500 text-red-500' : ''}`} />
+                        {selectedVideo.likes}
+                      </Button>
+                      <Button variant="outline" className="flex items-center gap-2">
+                        <MessageSquare className="w-4 h-4" />
+                        {selectedVideo.comments_count}
+                      </Button>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex gap-4">
-                  <Button onClick={() => handleLike(selectedVideo.id)} variant="outline" className="flex items-center gap-2">
-                    <ThumbsUp className="w-4 h-4" />
-                    {selectedVideo.likes} Likes
-                  </Button>
-                  <Button variant="outline" className="flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4" />
-                    {selectedVideo.comments_count} Comments
+                {/* Channel Info with Subscribe */}
+                <div className="flex items-center justify-between bg-slate-800/50 p-4 rounded-lg">
+                  <div 
+                    className="flex items-center gap-3 cursor-pointer hover:opacity-80"
+                    onClick={() => loadChannel(selectedVideo.channel_id)}
+                  >
+                    <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                      {selectedVideo.uploader_name.charAt(0)}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-slate-100">{selectedVideo.uploader_name}</p>
+                      <p className="text-xs text-slate-400">Click to view channel</p>
+                    </div>
+                  </div>
+                  <Button 
+                    onClick={() => handleSubscribe(selectedVideo.channel_id)}
+                    className={`${
+                      isSubscribed 
+                        ? 'bg-slate-600 hover:bg-slate-700' 
+                        : 'bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600'
+                    } text-white`}
+                  >
+                    {isSubscribed ? 'Subscribed' : 'Subscribe'}
                   </Button>
                 </div>
 
